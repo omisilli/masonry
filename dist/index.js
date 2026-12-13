@@ -35,7 +35,7 @@
  * cleanup. layoutMasonry() lays a grid out again from code. Each grid says
  * pg-masonry:layout after every layout.
  */
-export const VERSION = "1.0.0";
+export const VERSION = "1.0.1";
 const ROOT = "data-pg-masonry";
 const ORDER = "data-pg-masonry-order";
 const SPAN = "data-pg-masonry-span";

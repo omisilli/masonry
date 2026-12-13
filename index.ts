@@ -36,7 +36,7 @@
  * pg-masonry:layout after every layout.
  */
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.0.1";
 
 const ROOT = "data-pg-masonry";
 const ORDER = "data-pg-masonry-order";

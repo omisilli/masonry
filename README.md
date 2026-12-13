@@ -21,9 +21,9 @@ initMasonry(); // every grid on the page, those rendered later too
 ### Without a build step
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/masonry@1.0.0/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/masonry@1.0.1/index.css" />
 <script type="module">
-    import { initMasonry } from "https://cdn.jsdelivr.net/npm/@plusguard/masonry@1.0.0/dist/index.js";
+    import { initMasonry } from "https://cdn.jsdelivr.net/npm/@plusguard/masonry@1.0.1/dist/index.js";
     initMasonry();
 </script>
 ```
