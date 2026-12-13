@@ -148,8 +148,33 @@ grid.addEventListener("pg-masonry:layout", (e) => {
 
 ## With Lenis
 
-Nothing to connect: the grid is placed in the page, not against the
-scroll, so Lenis's scroll and the browser's own are the same to it.
+The grid is placed in the page, not against the scroll, so Lenis's scroll
+and the browser's own are the same to it. One thing is worth a line: when
+the grid grows or shrinks — cards added, hidden, opened — Lenis learns the
+page's new height by itself, but a quarter of a second later (it waits for
+the resizing to settle). Scrolled to the end in that moment, the page
+stops at the old end. Tell Lenis at once, after each layout:
+
+```js
+document.querySelectorAll("[data-pg-masonry]").forEach((grid) =>
+    grid.addEventListener("pg-masonry:layout", () => lenis.resize()),
+);
+```
+
+The event is the grid's own and does not bubble, so it is heard on the
+grid. In React, with `lenis/react`:
+
+```tsx
+const lenis = useLenis();
+
+useEffect(() => {
+    if (!lenis) return;
+    const resize = () => lenis.resize();
+    const grids = document.querySelectorAll("[data-pg-masonry]");
+    grids.forEach((g) => g.addEventListener("pg-masonry:layout", resize));
+    return () => grids.forEach((g) => g.removeEventListener("pg-masonry:layout", resize));
+}, [lenis]);
+```
 
 ## React (Next)
 
