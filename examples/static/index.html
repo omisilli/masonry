@@ -1,0 +1,647 @@
+<!doctype html>
+<!-- Open by double-clicking: the package loads from its own address on
+     jsDelivr, pinned to a release, so the page and the code always match.
+     The switches are links, and each keeps the others: ?columns (the
+     columns, everywhere), ?gap, ?lenis. The photos are from Unsplash, free
+     to use (unsplash.com/license); the words are made up. The YouTube and
+     Vimeo videos and the map are theirs, shown from their own sites. -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>masonry — example</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/masonry@1.0.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/fancybox@1.0.0/index.css" />
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+        <style>
+            :root {
+                --bg: #f6f6f4;
+                --surface: #ffffff;
+                --fg: #18181b;
+                --muted: #6b6b72;
+                --line: #e4e4e0;
+                --red: #ff0033;
+                color-scheme: light;
+            }
+            /* Dark: as the switch says — or the system, its default. */
+            :root[data-scheme="dark"] {
+                --bg: #111113;
+                --surface: #1b1b1f;
+                --fg: #ededef;
+                --muted: #9a9aa3;
+                --line: #2c2c31;
+                color-scheme: dark;
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+            }
+            body {
+                font:
+                    16px/1.6 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                color: var(--fg);
+                background: var(--bg);
+            }
+            a {
+                color: inherit;
+            }
+            code {
+                font:
+                    0.85em/1.4 ui-monospace,
+                    SFMono-Regular,
+                    Menlo,
+                    monospace;
+                padding: 0.15em 0.4em;
+                border-radius: 0.35em;
+                background: color-mix(in srgb, var(--fg) 8%, transparent);
+            }
+            header,
+            section {
+                max-width: 80rem;
+                margin: 0 auto;
+                padding: 3rem 1.25rem 0;
+            }
+            section:last-of-type {
+                padding-bottom: 6rem;
+            }
+            h1 {
+                font-size: 1.6rem;
+                margin-bottom: 0.5rem;
+            }
+            h2 {
+                font-size: 1.2rem;
+                margin-bottom: 0.35rem;
+            }
+            header > p,
+            section > p {
+                color: var(--muted);
+                margin-bottom: 1rem;
+                max-width: 46rem;
+            }
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                align-items: center;
+                margin-bottom: 0.75rem;
+            }
+            .row > span {
+                font-size: 0.8125rem;
+                color: var(--muted);
+                min-width: 4.5rem;
+            }
+            .row a,
+            .row button {
+                font: inherit;
+                font-size: 0.85rem;
+                text-decoration: none;
+                padding: 0.35rem 0.8rem;
+                border: 1px solid var(--line);
+                border-radius: 0.6rem;
+                color: var(--fg);
+                background: var(--surface);
+                cursor: pointer;
+            }
+            .row [aria-current="true"],
+            .row [aria-pressed="true"] {
+                background: var(--fg);
+                color: var(--bg);
+                border-color: var(--fg);
+            }
+            .scheme {
+                display: inline-flex;
+                width: fit-content;
+                gap: 0.25rem;
+                margin-top: 0.5rem;
+                padding: 0.25rem;
+                border: 1px solid var(--line);
+                border-radius: 999px;
+            }
+            .scheme button {
+                padding: 0.35rem 0.8rem;
+                margin: 0;
+                border: 0;
+                border-radius: 999px;
+                font: inherit;
+                font-size: 0.8125rem;
+                line-height: 1.2;
+                color: var(--muted);
+                background: none;
+                cursor: pointer;
+            }
+            .scheme button[aria-pressed="true"] {
+                color: var(--bg);
+                background: var(--fg);
+            }
+            /* What the grid said last: pg-masonry:layout. */
+            .said {
+                margin-top: 0.75rem;
+                font-size: 0.8125rem;
+                color: var(--muted);
+            }
+
+            /* Every grid here: more room one under another than side by side. */
+            [data-pg-masonry] {
+                --pg-masonry-row-gap: 1.25rem;
+            }
+
+            .pg-imageGroup {
+                display: flex;
+                overflow: hidden;
+                background: var(--line);
+            }
+            .pg-imageGroup img {
+                display: block;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            /* 1 · The gallery: the pictures at their own shapes, the first one
+               two columns wide. */
+            .gallery .tile {
+                display: block;
+                border-radius: 0.9rem;
+                overflow: hidden;
+            }
+            .gallery .tile .pg-imageGroup {
+                transition: opacity 0.2s;
+            }
+            @media (hover: hover) {
+                .gallery .tile:hover .pg-imageGroup {
+                    opacity: 0.85;
+                }
+            }
+            /* A video's or a player's: a ring with a play mark in it, see-through
+               white, whole under the mouse. In the picture's box: the card's own
+               place is the script's. */
+            .gallery .pg-imageGroup {
+                position: relative;
+            }
+            .play {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                translate: -50% -50%;
+                pointer-events: none;
+            }
+            .play svg {
+                display: block;
+                height: 4.375rem;
+                fill: rgb(241 242 243 / 0.7);
+                transition: fill 0.2s;
+            }
+            @media (hover: hover) {
+                .gallery .tile:hover .play svg {
+                    fill: #f1f2f3;
+                }
+            }
+
+            /* 2 · The shop: a card — the picture, the name, the price; some
+               have a line more. Numbered, to see the order. */
+            .product {
+                position: relative;
+                border: 1px solid var(--line);
+                border-radius: 0.9rem;
+                overflow: hidden;
+                background: var(--surface);
+            }
+            .product .words {
+                padding: 0.75rem 0.9rem 0.9rem;
+            }
+            .product h3 {
+                font-size: 0.95rem;
+                line-height: 1.35;
+            }
+            .product .price {
+                font-weight: 600;
+                margin-top: 0.25rem;
+            }
+            .product .note {
+                font-size: 0.8125rem;
+                color: var(--muted);
+                margin-top: 0.35rem;
+            }
+            .product .number {
+                position: absolute;
+                top: 0.6rem;
+                left: 0.6rem;
+                display: grid;
+                place-items: center;
+                width: 1.75rem;
+                height: 1.75rem;
+                border-radius: 50%;
+                font-size: 0.8125rem;
+                font-weight: 600;
+                color: #fff;
+                background: rgb(0 0 0 / 0.6);
+            }
+
+            /* 3 · The notes: words only, a card grows when it opens. */
+            .note-card {
+                padding: 1rem 1.1rem;
+                border: 1px solid var(--line);
+                border-radius: 0.9rem;
+                background: var(--surface);
+            }
+            .note-card h3 {
+                font-size: 0.95rem;
+                margin-bottom: 0.35rem;
+            }
+            .note-card p {
+                font-size: 0.875rem;
+                color: var(--muted);
+            }
+            .note-card .more[hidden] {
+                display: none;
+            }
+            .note-card button {
+                margin-top: 0.6rem;
+                padding: 0;
+                border: 0;
+                font: inherit;
+                font-size: 0.8125rem;
+                font-weight: 600;
+                color: var(--red);
+                background: none;
+                cursor: pointer;
+            }
+            .note-card.new {
+                border-color: var(--red);
+            }
+
+            /* 4 · Rows of three on a computer, one on a phone. */
+            .sized {
+                --pg-masonry-columns: 1;
+            }
+            @media (min-width: 40rem) {
+                .sized {
+                    --pg-masonry-columns: 2;
+                }
+            }
+            @media (min-width: 64rem) {
+                .sized {
+                    --pg-masonry-columns: 3;
+                }
+            }
+            .block {
+                display: grid;
+                place-items: center;
+                border-radius: 0.9rem;
+                font-weight: 600;
+                color: var(--bg);
+                background: var(--fg);
+            }
+            pre {
+                overflow: auto;
+                margin-bottom: 1rem;
+                padding: 1rem 1.1rem;
+                border: 1px solid var(--line);
+                border-radius: 0.9rem;
+                background: var(--surface);
+                font:
+                    0.8125rem/1.6 ui-monospace,
+                    SFMono-Regular,
+                    Menlo,
+                    monospace;
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <h1>masonry</h1>
+            <p>
+                A cascading grid: cards of any height fill the columns with no gaps. The columns and the gaps are
+                CSS's; the script only places the cards, and lays them out again by itself when one is added, hidden or
+                changes size.
+            </p>
+            <div class="row" data-switch="columns">
+                <span>Columns</span>
+                <a data-value="">As the screen says</a>
+                <a data-value="2">2</a>
+                <a data-value="3">3</a>
+                <a data-value="5">5</a>
+            </div>
+            <div class="row" data-switch="gap">
+                <span>Gap</span>
+                <a data-value="">1rem</a>
+                <a data-value="0">None</a>
+                <a data-value="2">2rem</a>
+            </div>
+            <div class="row" data-switch="lenis">
+                <span>Scroll</span>
+                <a data-value="" data-off>The browser's own</a>
+                <a data-value="on">With Lenis</a>
+            </div>
+            <div class="scheme" role="group" aria-label="Colour scheme">
+                <button type="button" data-scheme-choice="system">System</button>
+                <button type="button" data-scheme-choice="light">Light</button>
+                <button type="button" data-scheme-choice="dark">Dark</button>
+            </div>
+        </header>
+
+        <section>
+            <h2>1 · A gallery</h2>
+            <p>
+                Pictures at their own shapes; the first is two columns wide — <code>data-pg-masonry-span="2"</code>. On a
+                screen of fewer columns it is never wider than the grid. Among them two videos — one standing, a reel —,
+                YouTube, Vimeo and a map:
+                one gallery, opened with <code>@plusguard/fancybox</code> in the page's order — the arrows go from a
+                picture to the video, to the map. The play mark on the small pictures is the page's own.
+            </p>
+            <div class="gallery" data-pg-masonry>
+                <a class="tile" data-pg-masonry-span="2" href="media/gallery-1.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="Trees in front of a glass hall" data-pg-fancybox-width="1280" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><img src="media/gallery-1-small.jpg" width="800" height="450" alt="Trees in front of a glass hall" /></div>
+                </a>
+                <a class="tile" href="media/gallery-2.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="Light through a steel net, trees inside" data-pg-fancybox-width="540" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 3 / 4"><img src="media/gallery-2-small.jpg" width="480" height="640" alt="Light through a steel net, trees inside" /></div>
+                </a>
+                <a class="tile" href="media/kaleonu-3.mp4" data-pg-fancybox="gallery" data-pg-fancybox-caption="A reel, standing — the browser's own player">
+                    <div class="pg-imageGroup" style="aspect-ratio: 9 / 16"><img src="media/kaleonu-3-poster.jpg" width="540" height="960" alt="A reel" /><span class="play" aria-hidden="true"><svg viewBox="0 0 512 512"><path fill-rule="nonzero" d="M255.99 0c70.68 0 134.7 28.66 181.02 74.98C483.33 121.3 512 185.31 512 256c0 70.68-28.67 134.69-74.99 181.01C390.69 483.33 326.67 512 255.99 512S121.3 483.33 74.98 437.01C28.66 390.69 0 326.68 0 256c0-70.67 28.66-134.7 74.98-181.02C121.3 28.66 185.31 0 255.99 0zm77.4 269.81c13.75-8.88 13.7-18.77 0-26.63l-110.27-76.77c-11.19-7.04-22.89-2.9-22.58 11.72l.44 154.47c.96 15.86 10.02 20.21 23.37 12.87l109.04-75.66zm79.35-170.56c-40.1-40.1-95.54-64.92-156.75-64.92-61.21 0-116.63 24.82-156.74 64.92-40.1 40.11-64.92 95.54-64.92 156.75 0 61.22 24.82 116.64 64.92 156.74 40.11 40.11 95.53 64.93 156.74 64.93 61.21 0 116.65-24.82 156.75-64.93 40.11-40.1 64.93-95.52 64.93-156.74 0-61.22-24.82-116.64-64.93-156.75z"/></svg></span></div>
+                </a>
+                <a class="tile" href="media/gallery-3.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="An atrium: escalators, floor over floor" data-pg-fancybox-width="720" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 1 / 1"><img src="media/gallery-3-small.jpg" width="480" height="480" alt="An atrium: escalators, floor over floor" /></div>
+                </a>
+                <a class="tile" href="media/video-1.mp4" data-pg-fancybox="gallery" data-pg-fancybox-caption="A video — the browser's own player">
+                    <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><img src="media/video-1-small.jpg" width="640" height="360" alt="A video" /><span class="play" aria-hidden="true"><svg viewBox="0 0 512 512"><path fill-rule="nonzero" d="M255.99 0c70.68 0 134.7 28.66 181.02 74.98C483.33 121.3 512 185.31 512 256c0 70.68-28.67 134.69-74.99 181.01C390.69 483.33 326.67 512 255.99 512S121.3 483.33 74.98 437.01C28.66 390.69 0 326.68 0 256c0-70.67 28.66-134.7 74.98-181.02C121.3 28.66 185.31 0 255.99 0zm77.4 269.81c13.75-8.88 13.7-18.77 0-26.63l-110.27-76.77c-11.19-7.04-22.89-2.9-22.58 11.72l.44 154.47c.96 15.86 10.02 20.21 23.37 12.87l109.04-75.66zm79.35-170.56c-40.1-40.1-95.54-64.92-156.75-64.92-61.21 0-116.63 24.82-156.74 64.92-40.1 40.11-64.92 95.54-64.92 156.75 0 61.22 24.82 116.64 64.92 156.74 40.11 40.11 95.53 64.93 156.74 64.93 61.21 0 116.65-24.82 156.75-64.93 40.11-40.1 64.93-95.52 64.93-156.74 0-61.22-24.82-116.64-64.93-156.75z"/></svg></span></div>
+                </a>
+                <a class="tile" href="media/gallery-4.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="A tower open at its top, the city beyond" data-pg-fancybox-width="960" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 4 / 3"><img src="media/gallery-4-small.jpg" width="800" height="600" alt="A tower open at its top, the city beyond" /></div>
+                </a>
+                <a class="tile" href="media/gallery-5.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="A round reading room under a glass roof" data-pg-fancybox-width="480" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 2 / 3"><img src="media/gallery-5-small.jpg" width="480" height="720" alt="A round reading room under a glass roof" loading="lazy" /></div>
+                </a>
+                <a class="tile" href="media/gallery-6.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="A wooden screen, and a passer-by" data-pg-fancybox-width="1280" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><img src="media/gallery-6-small.jpg" width="800" height="450" alt="A wooden screen, and a passer-by" loading="lazy" /></div>
+                </a>
+                <a class="tile" href="https://www.youtube.com/watch?v=AC1cREPIw_o" data-pg-fancybox="gallery" data-pg-fancybox-caption="YouTube">
+                    <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><img src="https://i.ytimg.com/vi/AC1cREPIw_o/mqdefault.jpg" width="320" height="180" alt="A YouTube video" loading="lazy" /><span class="play" aria-hidden="true"><svg viewBox="0 0 512 512"><path fill-rule="nonzero" d="M255.99 0c70.68 0 134.7 28.66 181.02 74.98C483.33 121.3 512 185.31 512 256c0 70.68-28.67 134.69-74.99 181.01C390.69 483.33 326.67 512 255.99 512S121.3 483.33 74.98 437.01C28.66 390.69 0 326.68 0 256c0-70.67 28.66-134.7 74.98-181.02C121.3 28.66 185.31 0 255.99 0zm77.4 269.81c13.75-8.88 13.7-18.77 0-26.63l-110.27-76.77c-11.19-7.04-22.89-2.9-22.58 11.72l.44 154.47c.96 15.86 10.02 20.21 23.37 12.87l109.04-75.66zm79.35-170.56c-40.1-40.1-95.54-64.92-156.75-64.92-61.21 0-116.63 24.82-156.74 64.92-40.1 40.11-64.92 95.54-64.92 156.75 0 61.22 24.82 116.64 64.92 156.74 40.11 40.11 95.53 64.93 156.74 64.93 61.21 0 116.65-24.82 156.75-64.93 40.11-40.1 64.93-95.52 64.93-156.74 0-61.22-24.82-116.64-64.93-156.75z"/></svg></span></div>
+                </a>
+                <a class="tile" href="media/gallery-7.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="A glass roof, seen from below" data-pg-fancybox-width="540" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 3 / 4"><img src="media/gallery-7-small.jpg" width="480" height="640" alt="A glass roof, seen from below" loading="lazy" /></div>
+                </a>
+                <a class="tile" href="media/gallery-8.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="A curved hall of glass at dusk" data-pg-fancybox-width="720" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 1 / 1"><img src="media/gallery-8-small.jpg" width="480" height="480" alt="A curved hall of glass at dusk" loading="lazy" /></div>
+                </a>
+                <a class="tile" href="media/gallery-9.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="A long low roof over a garden" data-pg-fancybox-width="576" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 4 / 5"><img src="media/gallery-9-small.jpg" width="480" height="600" alt="A long low roof over a garden" loading="lazy" /></div>
+                </a>
+                <a class="tile" href="https://vimeo.com/76979871" data-pg-fancybox="gallery" data-pg-fancybox-caption="Vimeo">
+                    <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><img src="https://i.vimeocdn.com/video/452001751_640.jpg" width="640" height="360" alt="A Vimeo video" loading="lazy" /><span class="play" aria-hidden="true"><svg viewBox="0 0 512 512"><path fill-rule="nonzero" d="M255.99 0c70.68 0 134.7 28.66 181.02 74.98C483.33 121.3 512 185.31 512 256c0 70.68-28.67 134.69-74.99 181.01C390.69 483.33 326.67 512 255.99 512S121.3 483.33 74.98 437.01C28.66 390.69 0 326.68 0 256c0-70.67 28.66-134.7 74.98-181.02C121.3 28.66 185.31 0 255.99 0zm77.4 269.81c13.75-8.88 13.7-18.77 0-26.63l-110.27-76.77c-11.19-7.04-22.89-2.9-22.58 11.72l.44 154.47c.96 15.86 10.02 20.21 23.37 12.87l109.04-75.66zm79.35-170.56c-40.1-40.1-95.54-64.92-156.75-64.92-61.21 0-116.63 24.82-156.74 64.92-40.1 40.11-64.92 95.54-64.92 156.75 0 61.22 24.82 116.64 64.92 156.74 40.11 40.11 95.53 64.93 156.74 64.93 61.21 0 116.65-24.82 156.75-64.93 40.11-40.1 64.93-95.52 64.93-156.74 0-61.22-24.82-116.64-64.93-156.75z"/></svg></span></div>
+                </a>
+                <a class="tile" href="media/gallery-10.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="Tables between trees, from above" data-pg-fancybox-width="960" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 4 / 3"><img src="media/gallery-10-small.jpg" width="800" height="600" alt="Tables between trees, from above" loading="lazy" /></div>
+                </a>
+                <a class="tile" href="media/gallery-11.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="A skylight in a wooden ceiling" data-pg-fancybox-width="480" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 2 / 3"><img src="media/gallery-11-small.jpg" width="480" height="720" alt="A skylight in a wooden ceiling" loading="lazy" /></div>
+                </a>
+                <a class="tile" href="media/gallery-12.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="Domed halls lit by the water at night" data-pg-fancybox-width="1280" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><img src="media/gallery-12-small.jpg" width="800" height="450" alt="Domed halls lit by the water at night" loading="lazy" /></div>
+                </a>
+                <a
+                    class="tile"
+                    href="https://www.openstreetmap.org/export/embed.html?bbox=28.94%2C41.00%2C29.04%2C41.05&amp;layer=mapnik"
+                    data-pg-fancybox="gallery"
+                    data-pg-fancybox-type="iframe"
+                    data-pg-fancybox-caption="A page in a frame: a map of Istanbul"
+                >
+                    <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><img src="media/map-small.jpg" width="640" height="360" alt="A map of Istanbul" loading="lazy" /></div>
+                </a>
+            </div>
+            <p class="said" data-said></p>
+        </section>
+
+        <section>
+            <h2>2 · A shop, in two orders</h2>
+            <p>
+                Cards of a picture, a name and a price — some with a line more. Each goes to the shortest column, which
+                leaves the fewest gaps; <code>data-pg-masonry-order="row"</code> sends them left to right in the order
+                they are written, a column each in turn — closer to the order a reader and the Tab key take. The numbers
+                show it; switch and they glide.
+            </p>
+            <div class="row" data-order-switch>
+                <span>Order</span>
+                <button type="button" data-order="" aria-pressed="true">Shortest column</button>
+                <button type="button" data-order="row" aria-pressed="false">Left to right</button>
+            </div>
+            <div class="shop" data-pg-masonry></div>
+            <p class="said" data-said></p>
+        </section>
+
+        <section>
+            <h2>3 · Cards that change</h2>
+            <p>
+                A card that opens grows, and the ones under it glide down; a card added fades up into its place; a
+                hidden one — <code>hidden</code> — leaves, and the rest close up. Nothing is called: the grid sees it.
+            </p>
+            <div class="row">
+                <button type="button" data-do="add">Add a card</button>
+                <button type="button" data-do="hide">Hide one</button>
+                <button type="button" data-do="show">Show all</button>
+                <button type="button" data-do="shuffle">Shuffle</button>
+            </div>
+            <div class="notes" data-pg-masonry></div>
+            <p class="said" data-said></p>
+        </section>
+
+        <section>
+            <h2>4 · Columns from CSS</h2>
+            <p>
+                How many columns is a CSS variable, so a screen width, a class or a Tailwind utility sets it. Here one on
+                a phone, two from 40rem, three from 64rem; the defaults are 2, 3 from 48rem and 4 from 80rem.
+            </p>
+            <pre><code>.sized { --pg-masonry-columns: 1; }
+@media (min-width: 40rem) { .sized { --pg-masonry-columns: 2; } }
+@media (min-width: 64rem) { .sized { --pg-masonry-columns: 3; } }</code></pre>
+            <div class="sized" data-pg-masonry>
+                <div class="block" style="height: 9rem">1</div>
+                <div class="block" style="height: 5rem">2</div>
+                <div class="block" style="height: 12rem">3</div>
+                <div class="block" style="height: 7rem">4</div>
+                <div class="block" style="height: 10rem">5</div>
+                <div class="block" style="height: 6rem">6</div>
+            </div>
+            <p class="said" data-said></p>
+        </section>
+
+        <script type="module">
+            import { initMasonry } from "https://cdn.jsdelivr.net/npm/@plusguard/masonry@1.0.0/dist/index.js";
+            import { initFancybox } from "https://cdn.jsdelivr.net/npm/@plusguard/fancybox@1.0.0/dist/index.js";
+
+            const query = new URLSearchParams(location.search);
+
+            // ?columns, ?gap: one rule for every grid, after each grid's own.
+            const chosen = [];
+            if (query.get("columns")) chosen.push(`--pg-masonry-columns: ${Number(query.get("columns")) || 3};`);
+            if (query.has("gap")) {
+                const gap = `${Number(query.get("gap")) || 0}rem`;
+                chosen.push(`--pg-masonry-gap: ${gap}; --pg-masonry-row-gap: ${gap};`);
+            }
+            if (chosen.length) {
+                const style = document.createElement("style");
+                style.textContent = `[data-pg-masonry] { ${chosen.join(" ")} }`;
+                document.head.append(style);
+            }
+
+            // 2 · The shop's cards.
+            const PRODUCTS = [
+                ["Invisible socks, black", "$9", "media/product-1.jpg", 480, 600, "New"],
+                ["Knee-highs, tan", "$14", "media/product-2.jpg", 480, 480],
+                ["Knee-highs, nude — sheer, 20 denier, with a soft cuff that stays up", "$16", "media/product-3.jpg", 480, 720, "Back in stock"],
+                ["Ankle socks, tan", "$8", "media/product-4.jpg", 480, 540],
+                ["Knee-highs, nude", "$14", "media/product-5.jpg", 480, 480, "3 for 2"],
+                ["Tights, black, 40 denier", "$19", "media/product-6.jpg", 480, 640],
+                ["Over-the-knee, nude", "$18", "media/product-7.jpg", 480, 720],
+                ["Invisible socks, nude", "$9", "media/product-1.jpg", 480, 600],
+                ["Knee-highs, black — ribbed", "$15", "media/product-3.jpg", 480, 720, "Only 2 left"],
+                ["Ankle socks, white", "$8", "media/product-5.jpg", 480, 480],
+            ];
+            const shop = document.querySelector(".shop");
+            PRODUCTS.forEach(([name, price, src, w, h, note], i) => {
+                const card = document.createElement("article");
+                card.className = "product";
+                card.innerHTML = `
+                    <div class="pg-imageGroup" style="aspect-ratio: ${w} / ${h}"><img src="${src}" width="${w}" height="${h}" alt="" loading="lazy" /></div>
+                    <span class="number">${i + 1}</span>
+                    <div class="words"><h3>${name}</h3><p class="price">${price}</p>${note ? `<p class="note">${note}</p>` : ""}</div>`;
+                shop.append(card);
+            });
+            document.querySelectorAll("[data-order-switch] button").forEach((button) =>
+                button.addEventListener("click", () => {
+                    if (button.dataset.order) shop.setAttribute("data-pg-masonry-order", button.dataset.order);
+                    else shop.removeAttribute("data-pg-masonry-order");
+                    document.querySelectorAll("[data-order-switch] button").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+                }),
+            );
+
+            // 3 · The notes: open, add, hide, show, shuffle.
+            const NOTES = [
+                ["Opening hours", "Every day from nine to six.", "On public holidays from ten to four; the first Monday of the month we are closed for stocktaking."],
+                ["Delivery", "Free over $50.", "Orders before two leave the same day; the rest the next morning. A parcel goes with a number to follow it."],
+                ["Returns", "Thirty days, no questions.", "Send it back in its box with the slip inside; the money is back on your card within five working days."],
+                ["Sizes", "From 35 to 46.", "Between two sizes, take the larger one: the cuff is soft and the heel stays where it is."],
+                ["Care", "Wash at 30°, inside out.", "No tumble dryer, no bleach; dried flat they keep their shape for years."],
+                ["Gift wrap", "On request, free.", "Wrapped in paper with a card in your words; the price is left out of the parcel."],
+            ];
+            const notes = document.querySelector(".notes");
+            let made = 0;
+            const note = ([title, short, more], fresh) => {
+                made++;
+                const card = document.createElement("article");
+                card.className = fresh ? "note-card new" : "note-card";
+                card.innerHTML = `<h3>${title}</h3><p>${short}</p><p class="more" hidden>${more}</p><button type="button" aria-expanded="false">More</button>`;
+                card.querySelector("button").addEventListener("click", (e) => {
+                    const open = card.querySelector(".more").hidden;
+                    card.querySelector(".more").hidden = !open;
+                    e.currentTarget.setAttribute("aria-expanded", String(open));
+                    e.currentTarget.textContent = open ? "Less" : "More";
+                });
+                return card;
+            };
+            NOTES.forEach((n) => notes.append(note(n)));
+            document.querySelector('[data-do="add"]').addEventListener("click", () => {
+                const n = NOTES[made % NOTES.length];
+                notes.prepend(note([`${n[0]} · ${made + 1}`, n[1], n[2]], true));
+            });
+            document.querySelector('[data-do="hide"]').addEventListener("click", () => {
+                const shown = [...notes.children].filter((c) => !c.hidden);
+                if (shown.length) shown[Math.floor(Math.random() * shown.length)].hidden = true;
+            });
+            document.querySelector('[data-do="show"]').addEventListener("click", () => {
+                [...notes.children].forEach((c) => (c.hidden = false));
+            });
+            document.querySelector('[data-do="shuffle"]').addEventListener("click", () => {
+                const cards = [...notes.children];
+                for (let i = cards.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [cards[i], cards[j]] = [cards[j], cards[i]];
+                }
+                notes.append(...cards);
+            });
+
+            // What each grid says after a layout.
+            document.querySelectorAll("[data-pg-masonry]").forEach((grid) => {
+                const said = grid.nextElementSibling;
+                grid.addEventListener("pg-masonry:layout", (e) => {
+                    const { columns, cards } = e.detail;
+                    said.textContent = `pg-masonry:layout — ${columns} column${columns === 1 ? "" : "s"}, ${cards} card${cards === 1 ? "" : "s"}`;
+                });
+            });
+
+            // ?lenis: the page's scroll is Lenis's.
+            if (query.has("lenis")) {
+                const { default: Lenis } = await import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs");
+                new Lenis({ autoRaf: true });
+            }
+
+            initMasonry();
+            initFancybox();
+
+            // A switch's link: this page's other choices kept, its own set.
+            const link = (key, value) => {
+                const next = new URLSearchParams([...query].filter(([k]) => k !== key));
+                if (value) next.append(key, key === "lenis" ? "" : value);
+                const text = next.toString().replace(/=(&|$)/g, "$1");
+                return text ? `?${text}` : "?";
+            };
+            document.querySelectorAll("[data-switch]").forEach((row) => {
+                const key = row.dataset.switch;
+                const now = key === "lenis" ? (query.has("lenis") ? "on" : "") : (query.get(key) ?? "");
+                row.querySelectorAll("a").forEach((a) => {
+                    a.href = link(key, a.dataset.value);
+                    if (a.dataset.value === now) a.setAttribute("aria-current", "true");
+                });
+            });
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example, kept in this
+            // browser — an example open in another tab follows it.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>

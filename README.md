@@ -1,0 +1,199 @@
+# masonry
+
+A cascading grid: cards of any height fill the columns with no gaps
+between them, the way Pinterest lays them out — a gallery of pictures at
+their own shapes, a shop's cards with a line more here and there, notes
+that open. The columns and the gaps are CSS's; the script only places the
+cards, and lays them out again by itself when one is added, hidden or
+changes size, gliding them to their new places. No dependencies.
+
+```sh
+npm install @plusguard/masonry
+```
+
+```ts
+import { initMasonry } from "@plusguard/masonry";
+import "@plusguard/masonry/index.css";
+
+initMasonry(); // every grid on the page, those rendered later too
+```
+
+### Without a build step
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/masonry@1.0.0/index.css" />
+<script type="module">
+    import { initMasonry } from "https://cdn.jsdelivr.net/npm/@plusguard/masonry@1.0.0/dist/index.js";
+    initMasonry();
+</script>
+```
+
+## The markup
+
+```html
+<div data-pg-masonry>                           <!-- the grid -->
+    <article>…</article>                         <!-- each child is a card -->
+    <article data-pg-masonry-span="2">…</article> <!-- two columns wide -->
+    <article>…</article>
+</div>
+```
+
+Any element can be a card, and a card's look is the site's. A picture in a
+card sits in its `pg-imageGroup` box with the shape on the box —
+`aspect-ratio: 3 / 4` — so the card is as tall before the picture loads as
+after: the grid is right from the first paint. A picture without a box,
+or text that wraps anew, is followed too — the grid lays itself out again
+when it loads — but the cards under it move once.
+
+## What it does
+
+- **The shortest column.** Each card goes to the column that ends highest,
+  which leaves the fewest gaps; of two the same, the one on the left.
+- **Left to right:** `data-pg-masonry-order="row"` on the grid sends the
+  cards across in the order they are written, a column each in turn —
+  card 4 under card 1 in three columns. The columns end less evenly, but
+  the eye, a screen reader and the Tab key take them in the same order.
+  Where that order matters — numbered results, a shop sorted by price —
+  write it.
+- **Wide cards:** `data-pg-masonry-span="2"` (or 3, 4) — as wide as two
+  columns, at the height where both are free. Never wider than the grid:
+  on a phone of two columns a `3` is two.
+- **Right to left:** in a `dir="rtl"` page the first column is on the
+  right.
+
+### By itself
+
+`initMasonry()` once, and every grid watches itself:
+
+- a card **added or taken away** — by a script, by React — or
+  **hidden**: the `hidden` attribute, or a class that makes it
+  `display: none`; the rest close up;
+- a card **taller or shorter**: a picture loaded, a card that opens, text
+  that wraps anew;
+- the grid **wider or narrower**: the window, a sidebar opened beside it;
+- a different number of **columns** or **gap** from CSS — a media query,
+  a class put on the grid;
+- the **order**: cards moved in the markup, `data-pg-masonry-order` or a
+  span changed.
+
+A grid that comes into the page later — a tab, a dialog, a page React
+renders — is found and laid out too.
+
+### Moving
+
+A card whose place changes glides there from where it is
+(`--pg-masonry-duration`, `--pg-masonry-easing`) — taken over halfway if it
+changes again. A card that comes in fades up into its place. Nothing
+moves on the first layout, when the columns themselves change width (the
+window resized: the cards jump with it, nothing lags behind), or with
+reduced motion.
+
+The script writes each card's `width` and its place, `translate`. A hover
+that lifts or turns a card belongs on something inside it — the card's
+picture box, its inner wrapper — not on the card itself.
+
+### Before the script
+
+The cards stand in a plain grid of the same columns and gaps, at the top
+of their rows — never an empty page, never a pile — and wide cards span
+their columns. When the script has laid the grid out it writes
+`data-pg-masonry-ready`.
+
+## CSS
+
+Set on the grid or anything around it, per screen size with media queries
+or Tailwind's arbitrary properties
+(`[--pg-masonry-columns:1] sm:[--pg-masonry-columns:2]`):
+
+| Variable | Default | What |
+| -------- | ------- | ---- |
+| `--pg-masonry-columns` | `2` · `3` from 48rem · `4` from 80rem | How many columns — a whole number |
+| `--pg-masonry-gap` | `1rem` | Between the columns |
+| `--pg-masonry-row-gap` | the gap | Between the cards in a column |
+| `--pg-masonry-duration` | `400ms` | A card gliding to its new place; `0s`: it jumps |
+| `--pg-masonry-easing` | `cubic-bezier(0.2, 0, 0, 1)` | Its easing — any CSS easing |
+
+The defaults sit in `:where()`: any rule of the site's wins. The grid's
+height is written by the script — the longest column — so what comes after
+it follows on; its padding is kept.
+
+## Attributes
+
+| Attribute | On | |
+| --------- | -- | --- |
+| `data-pg-masonry` | the grid | Each child element is a card |
+| `data-pg-masonry-order` | the grid | `row`: left to right in the order written |
+| `data-pg-masonry-span` | a card | `2`, `3`, `4`: as wide as that many columns |
+| `hidden` | a card | Left out; the rest close up |
+| `data-pg-masonry-ready` | the grid | Written by the script: laid out |
+
+## From code
+
+```ts
+import { layoutMasonry } from "@plusguard/masonry";
+
+layoutMasonry();               // every grid, now
+layoutMasonry(".shop");        // one, by selector or element
+```
+
+Rarely needed: the grids watch themselves. After every layout a grid says
+so:
+
+```ts
+grid.addEventListener("pg-masonry:layout", (e) => {
+    e.detail.columns; // 3
+    e.detail.cards;   // 12 — the ones shown
+});
+```
+
+## With Lenis
+
+Nothing to connect: the grid is placed in the page, not against the
+scroll, so Lenis's scroll and the browser's own are the same to it.
+
+## React (Next)
+
+```tsx
+"use client";
+
+import { useEffect } from "react";
+import { initMasonry } from "@plusguard/masonry";
+
+export function MasonryInit() {
+    useEffect(() => initMasonry(), []);
+    return null;
+}
+```
+
+Mount it once, high in the tree; the grids are plain markup anywhere in
+it. React keeps the list — adds, removes, hides, reorders the cards — and
+the grid sees it: nothing to call. JSX writes `data-pg-masonry=""` for the
+bare attribute. If `initMasonry` is called again before the first cleanup
+runs (React remounting in development), only the newest call answers; the
+cleanup lets go of every grid and takes away what the script wrote. See
+[`examples/react/Example.tsx`](examples/react/Example.tsx): the same page
+as the static example, the same switches in the address.
+
+## Example
+
+[`examples/static/index.html`](examples/static/index.html) — a gallery of
+pictures at their own shapes, the first two columns wide, and among them
+two videos (one standing, a reel), YouTube, Vimeo and a map — one
+gallery, each opening with `@plusguard/fancybox` in the page's order; a
+shop's numbered cards in both orders, switched live; notes that open,
+come, hide and shuffle; and a grid of one, two and three columns by
+screen width — with columns (`?columns`), the gap (`?gap`), the browser's
+own scroll or Lenis (`?lenis`), light or dark.
+The photos are from [Unsplash](https://unsplash.com/license); the words
+are made up. The YouTube and Vimeo videos and the map are shown from their
+own sites.
+
+## The name
+
+Masonry is what a grid like this has long been called, and the name our
+team knows it by. This package has no relation to Metafizzy's Masonry
+library and holds none of its code: it is written from scratch.
+
+## License
+
+MIT

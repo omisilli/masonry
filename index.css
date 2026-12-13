@@ -1,0 +1,70 @@
+/*
+ * masonry — a cascading grid: cards of any height fill the columns with no
+ * gaps between them.
+ *
+ *   --pg-masonry-columns    how many columns (2 on a phone, 3 from 48rem,
+ *                           4 from 80rem) — a whole number
+ *   --pg-masonry-gap        the room between columns (1rem)
+ *   --pg-masonry-row-gap    between cards in a column (the gap)
+ *   --pg-masonry-duration   a card gliding to its new place (400ms)
+ *   --pg-masonry-easing     its easing (cubic-bezier(0.2, 0, 0, 1))
+ *
+ * Set them on the grid, or anything around it. Screen widths are
+ * Tailwind's (md 48rem, xl 80rem), mobile first; the defaults sit in
+ * :where(), so any rule of the site's wins.
+ *
+ * A card's own look is the site's. The script writes each card's width and
+ * its place (translate): a hover that lifts or turns a card belongs on
+ * something inside it.
+ */
+
+:where([data-pg-masonry]) {
+    --pg-masonry-columns: 2;
+}
+@media (min-width: 48rem) {
+    :where([data-pg-masonry]) {
+        --pg-masonry-columns: 3;
+    }
+}
+@media (min-width: 80rem) {
+    :where([data-pg-masonry]) {
+        --pg-masonry-columns: 4;
+    }
+}
+
+/* Before the script: a plain grid of the same columns, the cards at the
+   top of their rows — never an empty page, never a pile. */
+[data-pg-masonry] {
+    display: grid;
+    grid-template-columns: repeat(var(--pg-masonry-columns), minmax(0, 1fr));
+    align-items: start;
+    column-gap: var(--pg-masonry-gap, 1rem);
+    row-gap: var(--pg-masonry-row-gap, var(--pg-masonry-gap, 1rem));
+}
+[data-pg-masonry] > [data-pg-masonry-span="2"] {
+    grid-column: span min(2, var(--pg-masonry-columns));
+}
+[data-pg-masonry] > [data-pg-masonry-span="3"] {
+    grid-column: span min(3, var(--pg-masonry-columns));
+}
+[data-pg-masonry] > [data-pg-masonry-span="4"] {
+    grid-column: span min(4, var(--pg-masonry-columns));
+}
+
+/* Placed by the script. The gaps stay set: it reads them from here. */
+[data-pg-masonry][data-pg-masonry-ready] {
+    display: block;
+    position: relative;
+}
+[data-pg-masonry][data-pg-masonry-ready] > * {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+/* Left out: gone, whatever the card's own display says. */
+[data-pg-masonry] > [hidden] {
+    display: none !important;
+}
