@@ -1,11 +1,14 @@
 # masonry
 
-A cascading grid: cards of any height fill the columns with no gaps
-between them, the way Pinterest lays them out — a gallery of pictures at
-their own shapes, a shop's cards with a line more here and there, notes
-that open. The columns and the gaps are CSS's; the script only places the
-cards, and lays them out again by itself when one is added, hidden or
-changes size, gliding them to their new places. No dependencies.
+Cards of any height in columns — **cascading**, filling the columns with
+no gaps between them the way Pinterest does, or in **rows**, each row as
+tall as its tallest card (or every card of a row that tall). A gallery of
+pictures at their own shapes, a shop's cards with a line more here and
+there, notes that open. The columns and the gaps are CSS's; the script
+only places the cards, and lays them out again by itself when one is
+added, hidden or changes size, gliding them to their new places — and a
+card on its way out fades where it stands while the rest close up. No
+dependencies.
 
 ```sh
 npm install @plusguard/masonry
@@ -47,14 +50,39 @@ when it loads — but the cards under it move once.
 
 ## What it does
 
+### Cascading — the default
+
 - **The shortest column.** Each card goes to the column that ends highest,
   which leaves the fewest gaps; of two the same, the one on the left.
 - **Left to right:** `data-pg-masonry-order="row"` on the grid sends the
   cards across in the order they are written, a column each in turn —
   card 4 under card 1 in three columns. The columns end less evenly, but
   the eye, a screen reader and the Tab key take them in the same order.
-  Where that order matters — numbered results, a shop sorted by price —
-  write it.
+  Where that order matters — numbered results, a sorted list — write it.
+
+### Rows
+
+`data-pg-masonry-layout="rows"` on the grid: the cards go row by row,
+left to right in the order they are written; each row is as tall as its
+tallest card and the next starts under it. A card that does not fit what
+is left of a row starts the next one. Cards stand at the top of their
+row.
+
+```html
+<div data-pg-masonry data-pg-masonry-layout="rows" data-pg-masonry-stretch>…</div>
+```
+
+- **The same height:** `data-pg-masonry-stretch` makes the cards of a row
+  as tall as each other — a shop's cards, a price at the foot of each:
+  make the card a flex column and push the last line down
+  (`margin-top: auto`). The script writes each card's `height`.
+- Rows are what CSS grid does by itself — and before the script, and
+  without it, the grid looks the same. The script adds what CSS cannot:
+  the cards glide when the order, the columns or the cards change, and a
+  card goes out fading.
+
+### Both
+
 - **Wide cards:** `data-pg-masonry-span="2"` (or 3, 4) — as wide as two
   columns, at the height where both are free. Never wider than the grid:
   on a phone of two columns a `3` is two.
@@ -68,13 +96,14 @@ when it loads — but the cards under it move once.
 - a card **added or taken away** — by a script, by React — or
   **hidden**: the `hidden` attribute, or a class that makes it
   `display: none`; the rest close up;
+- a card **out**: `data-pg-masonry-out` (below);
 - a card **taller or shorter**: a picture loaded, a card that opens, text
   that wraps anew;
 - the grid **wider or narrower**: the window, a sidebar opened beside it;
 - a different number of **columns** or **gap** from CSS — a media query,
   a class put on the grid;
-- the **order**: cards moved in the markup, `data-pg-masonry-order` or a
-  span changed.
+- the **order** or the **layout**: cards moved in the markup,
+  `data-pg-masonry-order`, `-layout`, `-stretch` or a span changed.
 
 A grid that comes into the page later — a tab, a dialog, a page React
 renders — is found and laid out too.
@@ -84,9 +113,22 @@ renders — is found and laid out too.
 A card whose place changes glides there from where it is
 (`--pg-masonry-duration`, `--pg-masonry-easing`) — taken over halfway if it
 changes again. A card that comes in fades up into its place. Nothing
-moves on the first layout, when the columns themselves change width (the
+moves on the first layout, when the grid itself changes width (the
 window resized: the cards jump with it, nothing lags behind), or with
-reduced motion.
+reduced motion. More or fewer columns in the same width — a class, an
+attribute the CSS reads — and they glide.
+
+### Out, fading
+
+`hidden` takes a card away at once. `data-pg-masonry-out` takes it away
+slowly: the card fades where it stands — out of the layout, so the rest
+close up at the same time — and then stays out of sight; it cannot be
+clicked on its way. Take the attribute away and the card comes back,
+fading up into its place — halfway out, it turns round. The attribute is
+the state: set it and take it away, by hand, by a filter (this is how
+`@plusguard/isotope` filters a masonry grid), by React; the `hidden` it
+leads to is the script's, and goes with it. Without the script an out
+card is simply hidden.
 
 The script writes each card's `width` and its place, `translate`. A hover
 that lifts or turns a card belongs on something inside it — the card's
@@ -109,8 +151,8 @@ or Tailwind's arbitrary properties
 | -------- | ------- | ---- |
 | `--pg-masonry-columns` | `2` · `3` from 48rem · `4` from 80rem | How many columns — a whole number |
 | `--pg-masonry-gap` | `1rem` | Between the columns |
-| `--pg-masonry-row-gap` | the gap | Between the cards in a column |
-| `--pg-masonry-duration` | `400ms` | A card gliding to its new place; `0s`: it jumps |
+| `--pg-masonry-row-gap` | the gap | Between the cards in a column, between the rows |
+| `--pg-masonry-duration` | `400ms` | A card gliding, coming, going; `0s`: it jumps |
 | `--pg-masonry-easing` | `cubic-bezier(0.2, 0, 0, 1)` | Its easing — any CSS easing |
 
 The defaults sit in `:where()`: any rule of the site's wins. The grid's
@@ -122,9 +164,12 @@ it follows on; its padding is kept.
 | Attribute | On | |
 | --------- | -- | --- |
 | `data-pg-masonry` | the grid | Each child element is a card |
-| `data-pg-masonry-order` | the grid | `row`: left to right in the order written |
+| `data-pg-masonry-layout` | the grid | `rows`: row by row; without it, cascading |
+| `data-pg-masonry-stretch` | the grid | Rows: the cards of a row as tall as each other |
+| `data-pg-masonry-order` | the grid | Cascading, `row`: left to right in the order written |
 | `data-pg-masonry-span` | a card | `2`, `3`, `4`: as wide as that many columns |
-| `hidden` | a card | Left out; the rest close up |
+| `data-pg-masonry-out` | a card | Out: it fades, the rest close up; taken away, it comes back |
+| `hidden` | a card | Left out at once; the rest close up |
 | `data-pg-masonry-ready` | the grid | Written by the script: laid out |
 
 ## From code
@@ -143,6 +188,7 @@ so:
 grid.addEventListener("pg-masonry:layout", (e) => {
     e.detail.columns; // 3
     e.detail.cards;   // 12 — the ones shown
+    e.detail.layout;  // "cascade" or "rows"
 });
 ```
 
@@ -205,8 +251,9 @@ as the static example, the same switches in the address.
 pictures at their own shapes, the first two columns wide, and among them
 two videos (one standing, a reel), YouTube, Vimeo and a map — one
 gallery, each opening with `@plusguard/fancybox` in the page's order; a
-shop's numbered cards in both orders, switched live; notes that open,
-come, hide and shuffle; and a grid of one, two and three columns by
+shop's numbered cards four ways — cascading, cascading left to right,
+rows, rows of the same height — switched live; notes that open, come,
+fade out, hide and shuffle; and a grid of one, two and three columns by
 screen width — with columns (`?columns`), the gap (`?gap`), the browser's
 own scroll or Lenis (`?lenis`), light or dark.
 The photos are from [Unsplash](https://unsplash.com/license); the words

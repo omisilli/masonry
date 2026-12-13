@@ -326,9 +326,9 @@
         <header>
             <h1>masonry</h1>
             <p>
-                A cascading grid: cards of any height fill the columns with no gaps. The columns and the gaps are
-                CSS's; the script only places the cards, and lays them out again by itself when one is added, hidden or
-                changes size.
+                Cards of any height in columns — cascading, filling the columns with no gaps the way Pinterest does, or
+                in rows. The columns and the gaps are CSS's; the script only places the cards, and lays them out again
+                by itself when one is added, hidden or changes size.
             </p>
             <div class="row" data-switch="columns">
                 <span>Columns</span>
@@ -427,17 +427,21 @@
         </section>
 
         <section>
-            <h2>2 · A shop, in two orders</h2>
+            <h2>2 · A shop, four ways</h2>
             <p>
-                Cards of a picture, a name and a price — some with a line more. Each goes to the shortest column, which
-                leaves the fewest gaps; <code>data-pg-masonry-order="row"</code> sends them left to right in the order
-                they are written, a column each in turn — closer to the order a reader and the Tab key take. The numbers
-                show it; switch and they glide.
+                Cards of a picture, a name and a price — some with a line more. <strong>Cascading:</strong> each goes to
+                the shortest column, which leaves the fewest gaps; <code>data-pg-masonry-order="row"</code> sends them
+                left to right in the order they are written, a column each in turn. <strong>Rows:</strong>
+                <code>data-pg-masonry-layout="rows"</code> — row by row, each row as tall as its tallest card, the next
+                under it; <code>data-pg-masonry-stretch</code> makes the cards of a row as tall as each other. The
+                numbers show the order; switch and they glide.
             </p>
-            <div class="row" data-order-switch>
-                <span>Order</span>
-                <button type="button" data-order="" aria-pressed="true">Shortest column</button>
-                <button type="button" data-order="row" aria-pressed="false">Left to right</button>
+            <div class="row" data-layout-switch>
+                <span>Layout</span>
+                <button type="button" data-set="" aria-pressed="true">Cascading</button>
+                <button type="button" data-set="data-pg-masonry-order=row" aria-pressed="false">Cascading, left to right</button>
+                <button type="button" data-set="data-pg-masonry-layout=rows" aria-pressed="false">Rows</button>
+                <button type="button" data-set="data-pg-masonry-layout=rows data-pg-masonry-stretch" aria-pressed="false">Rows, same height</button>
             </div>
             <div class="shop" data-pg-masonry></div>
             <p class="said" data-said></p>
@@ -446,11 +450,13 @@
         <section>
             <h2>3 · Cards that change</h2>
             <p>
-                A card that opens grows, and the ones under it glide down; a card added fades up into its place; a
-                hidden one — <code>hidden</code> — leaves, and the rest close up. Nothing is called: the grid sees it.
+                A card that opens grows, and the ones under it glide down; a card added fades up into its place. A card
+                with <code>data-pg-masonry-out</code> fades where it stands while the rest close up — take it away and the
+                card comes back; a <code>hidden</code> one goes at once. Nothing is called: the grid sees it.
             </p>
             <div class="row">
                 <button type="button" data-do="add">Add a card</button>
+                <button type="button" data-do="out">Fade one out</button>
                 <button type="button" data-do="hide">Hide one</button>
                 <button type="button" data-do="show">Show all</button>
                 <button type="button" data-do="shuffle">Shuffle</button>
@@ -521,11 +527,17 @@
                     <div class="words"><h3>${name}</h3><p class="price">${price}</p>${note ? `<p class="note">${note}</p>` : ""}</div>`;
                 shop.append(card);
             });
-            document.querySelectorAll("[data-order-switch] button").forEach((button) =>
+            document.querySelectorAll("[data-layout-switch] button").forEach((button) =>
                 button.addEventListener("click", () => {
-                    if (button.dataset.order) shop.setAttribute("data-pg-masonry-order", button.dataset.order);
-                    else shop.removeAttribute("data-pg-masonry-order");
-                    document.querySelectorAll("[data-order-switch] button").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+                    ["data-pg-masonry-order", "data-pg-masonry-layout", "data-pg-masonry-stretch"].forEach((name) => shop.removeAttribute(name));
+                    button.dataset.set
+                        .split(" ")
+                        .filter(Boolean)
+                        .forEach((pair) => {
+                            const [name, value = ""] = pair.split("=");
+                            shop.setAttribute(name, value);
+                        });
+                    document.querySelectorAll("[data-layout-switch] button").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
                 }),
             );
 
@@ -558,12 +570,20 @@
                 const n = NOTES[made % NOTES.length];
                 notes.prepend(note([`${n[0]} · ${made + 1}`, n[1], n[2]], true));
             });
+            const anyShown = () => {
+                const shown = [...notes.children].filter((c) => !c.hidden && !c.hasAttribute("data-pg-masonry-out"));
+                return shown[Math.floor(Math.random() * shown.length)];
+            };
+            document.querySelector('[data-do="out"]').addEventListener("click", () => anyShown()?.setAttribute("data-pg-masonry-out", ""));
             document.querySelector('[data-do="hide"]').addEventListener("click", () => {
-                const shown = [...notes.children].filter((c) => !c.hidden);
-                if (shown.length) shown[Math.floor(Math.random() * shown.length)].hidden = true;
+                const card = anyShown();
+                if (card) card.hidden = true;
             });
             document.querySelector('[data-do="show"]').addEventListener("click", () => {
-                [...notes.children].forEach((c) => (c.hidden = false));
+                [...notes.children].forEach((c) => {
+                    c.removeAttribute("data-pg-masonry-out");
+                    c.hidden = false;
+                });
             });
             document.querySelector('[data-do="shuffle"]').addEventListener("click", () => {
                 const cards = [...notes.children];

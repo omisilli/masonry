@@ -1,6 +1,6 @@
 /*
- * masonry — a cascading grid: cards of any height fill the columns with no
- * gaps between them.
+ * masonry — cards of any height in columns: cascading, filling the columns
+ * with no gaps between them, or in rows (data-pg-masonry-layout="rows").
  *
  *   --pg-masonry-columns    how many columns (2 on a phone, 3 from 48rem,
  *                           4 from 80rem) — a whole number
@@ -41,6 +41,11 @@
     column-gap: var(--pg-masonry-gap, 1rem);
     row-gap: var(--pg-masonry-row-gap, var(--pg-masonry-gap, 1rem));
 }
+/* Rows, stretched: the plain grid already gives each row its tallest
+   card's height. */
+[data-pg-masonry][data-pg-masonry-stretch] {
+    align-items: stretch;
+}
 [data-pg-masonry] > [data-pg-masonry-span="2"] {
     grid-column: span min(2, var(--pg-masonry-columns));
 }
@@ -62,6 +67,11 @@
     left: 0;
     margin: 0;
     box-sizing: border-box;
+}
+
+/* Out, and the script not there to fade it: gone at once. */
+[data-pg-masonry]:not([data-pg-masonry-ready]) > [data-pg-masonry-out] {
+    display: none !important;
 }
 
 /* Left out: gone, whatever the card's own display says. */

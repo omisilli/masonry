@@ -138,8 +138,9 @@ export function Gallery({ media = "media" }: { media?: string }) {
     );
 }
 
-/* 2 · The shop: each card to the shortest column, or — order "row" — left
-   to right in the order they are written. */
+/* 2 · The shop, four ways: cascading — each card to the shortest column, or
+   with order "row" left to right in the order written — or in rows, the
+   cards of a row the same height or not. */
 const PRODUCTS: [name: string, price: string, picture: number, w: number, h: number, note?: string][] = [
     ["Invisible socks, black", "$9", 1, 480, 600, "New"],
     ["Knee-highs, tan", "$14", 2, 480, 480],
@@ -153,11 +154,21 @@ const PRODUCTS: [name: string, price: string, picture: number, w: number, h: num
     ["Ankle socks, white", "$8", 5, 480, 480],
 ];
 
-export function Shop({ order, media = "media" }: { order?: "row"; media?: string }) {
+export type Way = "cascade" | "row" | "rows" | "stretch";
+
+export function Shop({ way = "cascade", media = "media" }: { way?: Way; media?: string }) {
     const grid = useRef<HTMLDivElement>(null);
+    const rows = way === "rows" || way === "stretch";
     return (
         <>
-            <div className="shop" data-pg-masonry="" data-pg-masonry-order={order} ref={grid}>
+            <div
+                className="shop"
+                data-pg-masonry=""
+                data-pg-masonry-order={way === "row" ? "row" : undefined}
+                data-pg-masonry-layout={rows ? "rows" : undefined}
+                data-pg-masonry-stretch={way === "stretch" ? "" : undefined}
+                ref={grid}
+            >
                 {PRODUCTS.map(([name, price, picture, w, h, note], i) => (
                     <article className="product" key={name}>
                         <div className="pg-imageGroup" style={{ aspectRatio: `${w} / ${h}` }}>
@@ -177,8 +188,10 @@ export function Shop({ order, media = "media" }: { order?: "row"; media?: string
     );
 }
 
-/* 3 · The notes: React keeps the list — a card opens, comes, hides, the
-   order changes — and the grid lays itself out after each. */
+/* 3 · The notes: React keeps the list — a card opens, comes, fades out,
+   hides, the order changes — and the grid lays itself out after each. Out is
+   data-pg-masonry-out, React's to set and take away; the hidden it leads to
+   is the script's. */
 const NOTES: [title: string, short: string, more: string][] = [
     ["Opening hours", "Every day from nine to six.", "On public holidays from ten to four; the first Monday of the month we are closed for stocktaking."],
     ["Delivery", "Free over $50.", "Orders before two leave the same day; the rest the next morning. A parcel goes with a number to follow it."],
@@ -188,12 +201,16 @@ const NOTES: [title: string, short: string, more: string][] = [
     ["Gift wrap", "On request, free.", "Wrapped in paper with a card in your words; the price is left out of the parcel."],
 ];
 
-type Note = { id: number; title: string; short: string; more: string; fresh: boolean; hidden: boolean };
+type Note = { id: number; title: string; short: string; more: string; fresh: boolean; out: boolean; hidden: boolean };
 
 function NoteCard({ note }: { note: Note }) {
     const [open, setOpen] = useState(false);
     return (
-        <article className={note.fresh ? "note-card new" : "note-card"} hidden={note.hidden}>
+        <article
+            className={note.fresh ? "note-card new" : "note-card"}
+            data-pg-masonry-out={note.out ? "" : undefined}
+            hidden={note.hidden}
+        >
             <h3>{note.title}</h3>
             <p>{note.short}</p>
             <p className="more" hidden={!open}>
@@ -209,21 +226,24 @@ function NoteCard({ note }: { note: Note }) {
 export function Notes() {
     const grid = useRef<HTMLDivElement>(null);
     const [notes, setNotes] = useState<Note[]>(() =>
-        NOTES.map(([title, short, more], id) => ({ id, title, short, more, fresh: false, hidden: false })),
+        NOTES.map(([title, short, more], id) => ({ id, title, short, more, fresh: false, out: false, hidden: false })),
     );
     const add = () =>
         setNotes((list) => {
             const [title, short, more] = NOTES[list.length % NOTES.length];
-            return [{ id: list.length, title: `${title} · ${list.length + 1}`, short, more, fresh: true, hidden: false }, ...list];
+            return [
+                { id: list.length, title: `${title} · ${list.length + 1}`, short, more, fresh: true, out: false, hidden: false },
+                ...list,
+            ];
         });
-    const hide = () =>
+    const leave = (how: "out" | "hidden") =>
         setNotes((list) => {
-            const shown = list.filter((n) => !n.hidden);
+            const shown = list.filter((n) => !n.hidden && !n.out);
             if (!shown.length) return list;
             const gone = shown[Math.floor(Math.random() * shown.length)].id;
-            return list.map((n) => (n.id === gone ? { ...n, hidden: true } : n));
+            return list.map((n) => (n.id === gone ? { ...n, [how]: true } : n));
         });
-    const show = () => setNotes((list) => list.map((n) => ({ ...n, hidden: false })));
+    const show = () => setNotes((list) => list.map((n) => ({ ...n, out: false, hidden: false })));
     const shuffle = () =>
         setNotes((list) => {
             const next = [...list];
@@ -239,7 +259,10 @@ export function Notes() {
                 <button type="button" onClick={add}>
                     Add a card
                 </button>
-                <button type="button" onClick={hide}>
+                <button type="button" onClick={() => leave("out")}>
+                    Fade one out
+                </button>
+                <button type="button" onClick={() => leave("hidden")}>
                     Hide one
                 </button>
                 <button type="button" onClick={show}>
@@ -304,7 +327,7 @@ function Switch({ query, name, value, children }: { query: URLSearchParams; name
 
 export default function Example() {
     const query = useQuery();
-    const [order, setOrder] = useState<"row" | undefined>(undefined);
+    const [way, setWay] = useState<Way>("cascade");
     if (!query) return null;
 
     // ?columns, ?gap: one rule for every grid, after each grid's own — as
@@ -326,9 +349,9 @@ export default function Example() {
                 <header>
                     <h1>masonry</h1>
                     <p>
-                        A cascading grid: cards of any height fill the columns with no gaps. The columns and the gaps are
-                        CSS&apos;s; the script only places the cards, and lays them out again by itself when one is added,
-                        hidden or changes size.
+                        Cards of any height in columns — cascading, filling the columns with no gaps the way Pinterest
+                        does, or in rows. The columns and the gaps are CSS&apos;s; the script only places the cards, and
+                        lays them out again by itself when one is added, hidden or changes size.
                     </p>
                     <div className="row">
                         <span>Columns</span>
@@ -373,29 +396,41 @@ export default function Example() {
                 </section>
 
                 <section>
-                    <h2>2 · A shop, in two orders</h2>
+                    <h2>2 · A shop, four ways</h2>
                     <p>
-                        Cards of a picture, a name and a price — some with a line more. Each goes to the shortest column,
-                        which leaves the fewest gaps; <code>data-pg-masonry-order=&quot;row&quot;</code> sends them left to right in the order they are written, a column each in turn — closer to the order a reader and the Tab key take. The numbers show it; switch and they glide.
+                        Cards of a picture, a name and a price — some with a line more. <strong>Cascading:</strong> each
+                        goes to the shortest column, which leaves the fewest gaps;{" "}
+                        <code>data-pg-masonry-order=&quot;row&quot;</code> sends them left to right in the order they are
+                        written, a column each in turn. <strong>Rows:</strong>{" "}
+                        <code>data-pg-masonry-layout=&quot;rows&quot;</code> — row by row, each row as tall as its tallest
+                        card, the next under it; <code>data-pg-masonry-stretch</code> makes the cards of a row as tall as
+                        each other. The numbers show the order; switch and they glide.
                     </p>
                     <div className="row">
-                        <span>Order</span>
-                        <button type="button" aria-pressed={!order} onClick={() => setOrder(undefined)}>
-                            Shortest column
-                        </button>
-                        <button type="button" aria-pressed={order === "row"} onClick={() => setOrder("row")}>
-                            Left to right
-                        </button>
+                        <span>Layout</span>
+                        {(
+                            [
+                                ["cascade", "Cascading"],
+                                ["row", "Cascading, left to right"],
+                                ["rows", "Rows"],
+                                ["stretch", "Rows, same height"],
+                            ] as [Way, string][]
+                        ).map(([value, label]) => (
+                            <button key={value} type="button" aria-pressed={way === value} onClick={() => setWay(value)}>
+                                {label}
+                            </button>
+                        ))}
                     </div>
-                    <Shop order={order} />
+                    <Shop way={way} />
                 </section>
 
                 <section>
                     <h2>3 · Cards that change</h2>
                     <p>
-                        A card that opens grows, and the ones under it glide down; a card added fades up into its place; a
-                        hidden one — <code>hidden</code> — leaves, and the rest close up. Nothing is called: the grid sees
-                        it.
+                        A card that opens grows, and the ones under it glide down; a card added fades up into its place. A
+                        card with <code>data-pg-masonry-out</code> fades where it stands while the rest close up — take it
+                        away and the card comes back; a <code>hidden</code> one goes at once. Nothing is called: the grid
+                        sees it.
                     </p>
                     <Notes />
                 </section>
