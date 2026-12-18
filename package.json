@@ -1,6 +1,6 @@
 {
     "name": "@plusguard/masonry",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Cascading grid layout — cards of any height fill the columns with no gaps, Pinterest-style. Wide cards, left-to-right order, columns from CSS; lays itself out again when cards are added, hidden or change size, and glides them into place. HTML attributes, Lenis-ready, no dependencies.",
     "type": "module",
     "main": "./dist/index.js",
