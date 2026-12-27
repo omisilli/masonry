@@ -1,0 +1,371 @@
+/*
+ * The page's look, the same in the static and the React example: that of
+ * examples/static, with skeleton's grey in what the server sends.
+ *
+ * No data-pg-scrollbar-gutter: the column keeps 1.25rem to the screen's edge,
+ * wider than our bar's strip.
+ */
+
+:root {
+    --bg: #f6f6f4;
+    --surface: #ffffff;
+    --fg: #18181b;
+    --muted: #6b6b72;
+    --line: #e4e4e0;
+    --red: #ff0033;
+    color-scheme: light;
+}
+/* Dark: as the switch says — or the system, its default. */
+:root[data-scheme="dark"] {
+    --bg: #111113;
+    --surface: #1b1b1f;
+    --fg: #ededef;
+    --muted: #9a9aa3;
+    --line: #2c2c31;
+    color-scheme: dark;
+}
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+body {
+    font:
+        16px/1.6 system-ui,
+        -apple-system,
+        "Segoe UI",
+        Roboto,
+        sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+}
+a {
+    color: inherit;
+}
+code {
+    font:
+        0.85em/1.4 ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+    padding: 0.15em 0.4em;
+    border-radius: 0.35em;
+    background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+header,
+section {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 3rem 1.25rem 0;
+}
+section:last-of-type {
+    padding-bottom: 6rem;
+}
+h1 {
+    font-size: 1.6rem;
+    margin-bottom: 0.5rem;
+}
+h2 {
+    font-size: 1.2rem;
+    margin-bottom: 0.35rem;
+}
+header > p,
+section > p {
+    color: var(--muted);
+    margin-bottom: 1rem;
+    max-width: 46rem;
+}
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.75rem;
+}
+.row > span {
+    font-size: 0.8125rem;
+    color: var(--muted);
+    min-width: 6.5rem;
+}
+.row a,
+.row button {
+    font: inherit;
+    font-size: 0.85rem;
+    text-decoration: none;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    color: var(--fg);
+    background: var(--surface);
+    cursor: pointer;
+}
+.row [aria-current="true"],
+.row [aria-pressed="true"] {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+}
+.scheme {
+    display: inline-flex;
+    width: fit-content;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+}
+.scheme button {
+    padding: 0.35rem 0.8rem;
+    margin: 0;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    color: var(--muted);
+    background: none;
+    cursor: pointer;
+}
+.scheme button[aria-pressed="true"] {
+    color: var(--bg);
+    background: var(--fg);
+}
+/* What the grid said last: pg-masonry:layout. */
+.said {
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    /* Its line is there before the words are. */
+    min-height: 1lh;
+}
+
+/* Every grid here: more room one under another than side by side. */
+[data-pg-masonry] {
+    --pg-masonry-row-gap: 1.25rem;
+}
+
+/* 1 · The gallery: the pictures at their own shapes, the first one
+   two columns wide. */
+.gallery .tile {
+    display: block;
+    border-radius: 0.9rem;
+    overflow: hidden;
+}
+.gallery .tile .pg-imageGroup {
+    transition: opacity 0.2s;
+}
+@media (hover: hover) {
+    .gallery .tile:hover .pg-imageGroup {
+        opacity: 0.85;
+    }
+}
+/* A video's or a player's: a ring with a play mark in it, see-through
+   white, whole under the mouse. In the picture's box: the card's own
+   place is the script's. */
+.gallery .pg-imageGroup {
+    position: relative;
+}
+.play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    pointer-events: none;
+}
+.play svg {
+    display: block;
+    height: 4.375rem;
+    fill: rgb(241 242 243 / 0.7);
+    transition: fill 0.2s;
+}
+@media (hover: hover) {
+    .gallery .tile:hover .play svg {
+        fill: #f1f2f3;
+    }
+}
+
+/* 2 · The shop: a card — the picture, the name, the price; some
+   have a line more. Numbered, to see the order. */
+.product {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    overflow: hidden;
+    background: var(--surface);
+}
+.product .words {
+    padding: 0.75rem 0.9rem 0.9rem;
+}
+.product :is(h3, .name) {
+    font-size: 0.95rem;
+    line-height: 1.35;
+}
+.product .price {
+    font-weight: 600;
+    margin-top: 0.25rem;
+}
+.product .note {
+    font-size: 0.8125rem;
+    color: var(--muted);
+    margin-top: 0.35rem;
+}
+.product .number {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.6rem;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #fff;
+    background: rgb(0 0 0 / 0.6);
+}
+
+/* 3 · The notes: words only, a card grows when it opens. */
+.note-card {
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    background: var(--surface);
+}
+.note-card :is(h3, .title) {
+    font-size: 0.95rem;
+    margin-bottom: 0.35rem;
+}
+.note-card :is(p, .short) {
+    font-size: 0.875rem;
+    color: var(--muted);
+}
+.note-card .more[hidden] {
+    display: none;
+}
+.note-card button {
+    display: block;
+    margin-top: 0.6rem;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--red);
+    background: none;
+    cursor: pointer;
+}
+.note-card.new {
+    border-color: var(--red);
+}
+
+/* 4 · Rows of three on a computer, one on a phone. */
+.sized {
+    --pg-masonry-columns: 1;
+}
+@media (min-width: 40rem) {
+    .sized {
+        --pg-masonry-columns: 2;
+    }
+}
+@media (min-width: 64rem) {
+    .sized {
+        --pg-masonry-columns: 3;
+    }
+}
+.block {
+    display: grid;
+    place-items: center;
+    border-radius: 0.9rem;
+    font-weight: 600;
+    color: var(--bg);
+    background: var(--fg);
+}
+
+/* ---------- The skeleton every site of ours stands on ---------- */
+
+/* The page above, the footer below, at the screen's bottom however short the
+   page is. */
+.pg-body {
+    width: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+.pg-bodyUp {
+    width: 100%;
+    flex: 1;
+}
+.pg-bodyDown {
+    width: 100%;
+    overflow: hidden;
+}
+.foot {
+    padding: 2rem 1.25rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+}
+/* The browser's own bar (?bar=0): its room is kept while a picture is open. */
+:root:not(:has([data-pg-scrollbar=""])) {
+    scrollbar-gutter: stable;
+}
+
+/* ---------- On their way ---------- */
+
+/* The line at the top, above the window a picture opens in too: a popover, put
+   on the top layer as each wait starts (see ask). The browser's popover look
+   taken off. */
+.line {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    bottom: auto;
+    overflow: hidden;
+}
+
+/* A picture's box shines until its file is there, or has failed: image marks
+   the picture. Its corners are the box's own. */
+.pg-imageGroup {
+    --pg-skeleton-radius: 0px;
+}
+[data-pg-skeleton]:has([data-pg-image-state]) {
+    background-image: none;
+    animation: none;
+}
+/* A card's words, by the card's own width — so whatever the columns: how many
+   lines each is likely to take, in --s, from 11rem --m, from 16rem --l. */
+[aria-busy="true"] > .product .words,
+.note-card[aria-busy="true"] > .waiting {
+    container-type: inline-size;
+}
+[data-pg-skeleton="text"] {
+    --pg-skeleton-lines: var(--s, 1);
+}
+@container (min-width: 11rem) {
+    [data-pg-skeleton="text"] {
+        --pg-skeleton-lines: var(--m, 1);
+    }
+}
+@container (min-width: 16rem) {
+    [data-pg-skeleton="text"] {
+        --pg-skeleton-lines: var(--l, 1);
+    }
+}
+[aria-busy="true"] .price {
+    --pg-skeleton-last: 2.25rem;
+}
+[aria-busy="true"] .note {
+    --pg-skeleton-last: 5rem;
+}
+/* The note's button, on its way: a line of its size. */
+.note-card .press {
+    margin-top: 0.6rem;
+    font-size: 0.8125rem;
+    --pg-skeleton-last: 2.25rem;
+}

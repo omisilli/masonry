@@ -112,7 +112,8 @@ renders — is found and laid out too.
 
 A card whose place changes glides there from where it is
 (`--pg-masonry-duration`, `--pg-masonry-easing`) — taken over halfway if it
-changes again. A card that comes in fades up into its place. Nothing
+changes again. A card that comes in fades up into its place, and goes on
+fading if the others move meanwhile. Nothing
 moves on the first layout, when the grid itself changes width (the
 window resized: the cards jump with it, nothing lags behind), or with
 reduced motion. More or fewer columns in the same width — a class, an
@@ -192,6 +193,20 @@ grid.addEventListener("pg-masonry:layout", (e) => {
 });
 ```
 
+## Cards from the server
+
+Grey ones first, then the real ones — which way depends on what comes:
+
+- **The whole grid:** give the grey cards a grid of their own and put the
+  real grid in its place. A new grid is laid out at once: nothing fades or
+  glides, and with grey boxes of the same shapes nothing moves. Cards
+  swapped inside one grid would each fade in as new.
+- **One card more:** add it grey and fill it in place — the same element, or
+  the same `key` in React. It comes in once; the rest glide only if its
+  words are taller than the grey was.
+
+[In practice](#in-practice-with-our-other-packages) does both.
+
 ## With Lenis
 
 The grid is placed in the page, not against the scroll, so Lenis's scroll
@@ -202,13 +217,12 @@ the resizing to settle). Scrolled to the end in that moment, the page
 stops at the old end. Tell Lenis at once, after each layout:
 
 ```js
-document.querySelectorAll("[data-pg-masonry]").forEach((grid) =>
-    grid.addEventListener("pg-masonry:layout", () => lenis.resize()),
-);
+document.addEventListener("pg-masonry:layout", () => lenis.resize(), true);
 ```
 
-The event is the grid's own and does not bubble, so it is heard on the
-grid. In React, with `lenis/react`:
+The event is the grid's own and does not bubble; heard on its way down —
+the `true` — one listener has every grid's, those that come later too. In
+React, with `lenis/react`:
 
 ```tsx
 const lenis = useLenis();
@@ -216,9 +230,8 @@ const lenis = useLenis();
 useEffect(() => {
     if (!lenis) return;
     const resize = () => lenis.resize();
-    const grids = document.querySelectorAll("[data-pg-masonry]");
-    grids.forEach((g) => g.addEventListener("pg-masonry:layout", resize));
-    return () => grids.forEach((g) => g.removeEventListener("pg-masonry:layout", resize));
+    document.addEventListener("pg-masonry:layout", resize, true);
+    return () => document.removeEventListener("pg-masonry:layout", resize, true);
 }, [lenis]);
 ```
 
@@ -259,6 +272,27 @@ own scroll or Lenis (`?lenis`), light or dark.
 The photos are from [Unsplash](https://unsplash.com/license); the words
 are made up. The YouTube and Vimeo videos and the map are shown from their
 own sites.
+
+The same page in React: [`examples/react`](examples/react).
+
+## In practice, with our other packages
+
+The same page as we would build it on a site:
+[`examples/in-practice/static`](examples/in-practice/static/index.html),
+[`examples/in-practice/react`](examples/in-practice/react/Example.tsx), and
+the look they share, [`example.css`](examples/in-practice/example.css).
+
+| Package            | Does there                                                         |
+| ------------------ | ------------------------------------------------------------------ |
+| fancybox           | Opens the gallery's pictures, films and map                        |
+| skeleton           | Grey before the data: the gallery and the shop, a card added       |
+| image              | Each picture's box grey until its file is there                    |
+| loading-progress   | The line at the top: the page, a card added, a picture opened      |
+| scrollbar, Lenis   | The page's scroll and its bar; either can be left out              |
+
+The pictures are AVIF with a JPEG beside, each in several widths, so a
+phone's column does not fetch a computer's file. The box at the top left is
+the demo's: how long the made-up server takes.
 
 ## The name
 

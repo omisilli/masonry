@@ -318,21 +318,24 @@ function layout(g: Grid, first: boolean): void {
             );
             g.moves.set(el, fade);
             fade.onfinish = () => g.moves.get(el) === fade && g.moves.delete(el);
-        } else if (Math.abs(was.x - to.x) > 0.5 || Math.abs(was.y - to.y) > 0.5 || running) {
-            // Moved: it glides from where it is drawn now.
+        } else if (Math.abs(was.x - to.x) > 0.5 || Math.abs(was.y - to.y) > 0.5) {
+            // Moved: it glides from where it is drawn now — and one still
+            // fading in goes on fading. Not moved, it is left alone: the
+            // first size a new card reports lays the grid out again, and
+            // must not cut its fade short.
             const from = running ? drawnAt(el, was) : was;
+            const opacity = running ? getComputedStyle(el).opacity : "1";
             running?.cancel();
             el.style.translate = toValue;
-            if (Math.abs(from.x - to.x) > 0.5 || Math.abs(from.y - to.y) > 0.5) {
-                const glide = el.animate([{ translate: `${from.x}px ${from.y}px` }, { translate: toValue }], {
-                    duration,
-                    easing,
-                });
-                g.moves.set(el, glide);
-                glide.onfinish = () => g.moves.get(el) === glide && g.moves.delete(el);
-            } else {
-                g.moves.delete(el);
-            }
+            const glide = el.animate(
+                [
+                    { opacity, translate: `${from.x}px ${from.y}px` },
+                    { opacity: 1, translate: toValue },
+                ],
+                { duration, easing },
+            );
+            g.moves.set(el, glide);
+            glide.onfinish = () => g.moves.get(el) === glide && g.moves.delete(el);
         }
         g.spots.set(el, to);
     });

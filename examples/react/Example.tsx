@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { ReactLenis } from "lenis/react";
 import "lenis/dist/lenis.css";
 import { initMasonry } from "@plusguard/masonry";
@@ -48,7 +48,11 @@ function Said({ grid }: { grid: RefObject<HTMLDivElement | null> }) {
 type Item = {
     href: string;
     caption: string;
+    /** The big picture as an AVIF, for a browser that knows it. */
+    sources?: string;
     thumb: string;
+    narrower?: number[];
+    wide?: boolean;
     size: [number, number];
     open?: [number, number];
     play?: boolean;
@@ -56,20 +60,27 @@ type Item = {
     alt?: string;
 };
 
-const photo = (n: number, caption: string, open: [number, number], size: [number, number]): Item => ({
+/* A picture from media/: its JPEG, and AVIFs of it for the browser to choose
+   from — of its own width (gallery-2-small.avif) and narrower ones
+   (gallery-2-small-360.avif). wide: the big one too, for the card two columns
+   wide. */
+const photo = (n: number, caption: string, open: [number, number], size: [number, number], wide = false): Item => ({
     href: `gallery-${n}.jpg`,
+    sources: `gallery-${n}.avif`,
     thumb: `gallery-${n}-small.jpg`,
+    narrower: size[0] === 800 ? [360, 560] : [360],
+    wide,
     caption,
     open,
     size,
 });
 
 const ITEMS: Item[] = [
-    photo(1, "Trees in front of a glass hall", [1280, 720], [800, 450]),
+    photo(1, "Trees in front of a glass hall", [1280, 720], [800, 450], true),
     photo(2, "Light through a steel net, trees inside", [540, 720], [480, 640]),
-    { href: "kaleonu-3.mp4", thumb: "kaleonu-3-poster.jpg", caption: "A reel, standing — the browser's own player", alt: "A reel", size: [540, 960], play: true },
+    { href: "kaleonu-3.mp4", thumb: "kaleonu-3-poster.jpg", narrower: [360], caption: "A reel, standing — the browser's own player", alt: "A reel", size: [540, 960], play: true },
     photo(3, "An atrium: escalators, floor over floor", [720, 720], [480, 480]),
-    { href: "video-1.mp4", thumb: "video-1-small.jpg", caption: "A video — the browser's own player", alt: "A video", size: [640, 360], play: true },
+    { href: "video-1.mp4", thumb: "video-1-small.jpg", narrower: [360], caption: "A video — the browser's own player", alt: "A video", size: [640, 360], play: true },
     photo(4, "A tower open at its top, the city beyond", [960, 720], [800, 600]),
     photo(5, "A round reading room under a glass roof", [480, 720], [480, 720]),
     photo(6, "A wooden screen, and a passer-by", [1280, 720], [800, 450]),
@@ -84,12 +95,35 @@ const ITEMS: Item[] = [
     {
         href: "https://www.openstreetmap.org/export/embed.html?bbox=28.94%2C41.00%2C29.04%2C41.05&layer=mapnik",
         thumb: "map-small.jpg",
+        narrower: [360],
         caption: "A page in a frame: a map of Istanbul",
         alt: "A map of Istanbul",
         size: [640, 360],
         frame: true,
     },
 ];
+
+/* A picture in as many sizes as it has: the narrower AVIFs, then its own. The
+   sizes are the columns': two on a phone, three from 48rem, four from 80rem. A
+   lazy one is measured by the browser itself, where it can ("auto"). */
+const NARROW = "(min-width: 80rem) 19rem, (min-width: 48rem) 33vw, 50vw";
+const WIDE = "(min-width: 80rem) 39rem, (min-width: 48rem) 66vw, 100vw";
+
+type PictureProps = { src: string; width: number; height: number; alt: string; narrower?: number[]; big?: string; lazy?: boolean };
+
+function Picture({ src, width, height, alt, narrower, big, lazy = true }: PictureProps) {
+    const img = <img src={src} width={width} height={height} alt={alt} loading={lazy ? "lazy" : undefined} />;
+    if (!narrower) return img;
+    const name = src.replace(".jpg", "");
+    const files = [...narrower.map((w) => `${name}-${w}.avif ${w}w`), `${name}.avif ${width}w`];
+    if (big) files.push(big);
+    return (
+        <picture>
+            <source type="image/avif" srcSet={files.join(", ")} sizes={`${lazy ? "auto, " : ""}${big ? WIDE : NARROW}`} />
+            {img}
+        </picture>
+    );
+}
 
 /* A video's or a player's mark: the page's own, in the picture's box. */
 function Play() {
@@ -114,6 +148,7 @@ export function Gallery({ media = "media" }: { media?: string }) {
                         className="tile"
                         data-pg-masonry-span={i === 0 ? "2" : undefined}
                         href={at(item.href)}
+                        data-pg-fancybox-sources={item.sources && at(item.sources)}
                         data-pg-fancybox="gallery"
                         data-pg-fancybox-type={item.frame ? "iframe" : undefined}
                         data-pg-fancybox-caption={item.caption}
@@ -121,12 +156,14 @@ export function Gallery({ media = "media" }: { media?: string }) {
                         data-pg-fancybox-height={item.open?.[1]}
                     >
                         <div className="pg-imageGroup" style={{ aspectRatio: `${item.size[0]} / ${item.size[1]}` }}>
-                            <img
+                            <Picture
                                 src={at(item.thumb)}
                                 width={item.size[0]}
                                 height={item.size[1]}
                                 alt={item.alt ?? item.caption}
-                                loading={i < 4 ? undefined : "lazy"}
+                                narrower={item.narrower}
+                                big={item.wide && item.sources ? `${at(item.sources)} ${item.open?.[0]}w` : undefined}
+                                lazy={i >= 6}
                             />
                             {item.play && <Play />}
                         </div>
@@ -172,7 +209,7 @@ export function Shop({ way = "cascade", media = "media" }: { way?: Way; media?: 
                 {PRODUCTS.map(([name, price, picture, w, h, note], i) => (
                     <article className="product" key={name}>
                         <div className="pg-imageGroup" style={{ aspectRatio: `${w} / ${h}` }}>
-                            <img src={`${media}/product-${picture}.jpg`} width={w} height={h} alt="" loading="lazy" />
+                            <Picture src={`${media}/product-${picture}.jpg`} width={w} height={h} alt="" narrower={[360]} />
                         </div>
                         <span className="number">{i + 1}</span>
                         <div className="words">
@@ -303,9 +340,10 @@ export function Sized() {
     );
 }
 
-/* The page reads its address once it is drawn: ?columns, ?gap, ?lenis. */
-function useQuery(): URLSearchParams | null {
-    const [query, setQuery] = useState<URLSearchParams | null>(null);
+/* Drawn as nothing is chosen — on the server too — and the address read once
+   it is on screen: ?columns, ?gap, ?lenis. */
+function useQuery(): URLSearchParams {
+    const [query, setQuery] = useState(() => new URLSearchParams());
     useEffect(() => setQuery(new URLSearchParams(location.search)), []);
     return query;
 }
@@ -328,7 +366,6 @@ function Switch({ query, name, value, children }: { query: URLSearchParams; name
 export default function Example() {
     const query = useQuery();
     const [way, setWay] = useState<Way>("cascade");
-    if (!query) return null;
 
     // ?columns, ?gap: one rule for every grid, after each grid's own — as
     // the static page's added style does.
@@ -385,6 +422,7 @@ export default function Example() {
                             With Lenis
                         </Switch>
                     </div>
+                    <SchemeSwitch />
                 </header>
 
                 <section>
@@ -438,17 +476,60 @@ export default function Example() {
                 <section>
                     <h2>4 · Columns from CSS</h2>
                     <p>
-                        How many columns is a CSS variable, so a screen width, a class or a Tailwind utility sets it. Here
-                        one on a phone, two from 40rem, three from 64rem; the defaults are 2, 3 from 48rem and 4 from 80rem.
+                        How many columns is a CSS variable, <code>--pg-masonry-columns</code>, so a screen width, a
+                        class or a Tailwind utility sets it. Here one on a phone, two from 40rem, three from 64rem; the
+                        defaults are 2, 3 from 48rem and 4 from 80rem.
                     </p>
-                    <pre>
-                        <code>{`.sized { --pg-masonry-columns: 1; }
-@media (min-width: 40rem) { .sized { --pg-masonry-columns: 2; } }
-@media (min-width: 64rem) { .sized { --pg-masonry-columns: 3; } }`}</code>
-                    </pre>
                     <Sized />
                 </section>
             </div>
         </>
     );
+}
+
+/* ---------- The example's own: the colour scheme, one for every example ---- */
+
+function SchemeSwitch() {
+    const [choice, setChoice] = useScheme();
+    // Before the paint, not after it: no flash of the other one.
+    useLayoutEffect(() => {
+        const system = matchMedia("(prefers-color-scheme: dark)");
+        const apply = () => {
+            const dark = choice === "dark" || (choice === "system" && system.matches);
+            document.documentElement.dataset.scheme = dark ? "dark" : "light";
+        };
+        apply();
+        system.addEventListener("change", apply);
+        return () => system.removeEventListener("change", apply);
+    }, [choice]);
+    return (
+        <div className="scheme" role="group" aria-label="Colour scheme">
+            {["system", "light", "dark"].map((c) => (
+                <button key={c} type="button" aria-pressed={c === choice} onClick={() => setChoice(c)}>
+                    {c[0].toUpperCase() + c.slice(1)}
+                </button>
+            ))}
+        </div>
+    );
+}
+
+function useScheme() {
+    const value = useSyncExternalStore(
+        listen,
+        () => localStorage.getItem("pg-example-scheme") || "system",
+        () => "system",
+    );
+    const set = (next: string) => {
+        localStorage.setItem("pg-example-scheme", next);
+        dispatchEvent(new Event("pg-example:kept"));
+    };
+    return [value, set] as const;
+}
+function listen(changed: () => void) {
+    addEventListener("storage", changed);
+    addEventListener("pg-example:kept", changed);
+    return () => {
+        removeEventListener("storage", changed);
+        removeEventListener("pg-example:kept", changed);
+    };
 }

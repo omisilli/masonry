@@ -165,6 +165,9 @@
                 overflow: hidden;
                 background: var(--line);
             }
+            .pg-imageGroup picture {
+                display: contents;
+            }
             .pg-imageGroup img {
                 display: block;
                 width: 100%;
@@ -307,19 +310,6 @@
                 color: var(--bg);
                 background: var(--fg);
             }
-            pre {
-                overflow: auto;
-                margin-bottom: 1rem;
-                padding: 1rem 1.1rem;
-                border: 1px solid var(--line);
-                border-radius: 0.9rem;
-                background: var(--surface);
-                font:
-                    0.8125rem/1.6 ui-monospace,
-                    SFMono-Regular,
-                    Menlo,
-                    monospace;
-            }
         </style>
     </head>
     <body>
@@ -365,53 +355,53 @@
                 picture to the video, to the map. The play mark on the small pictures is the page's own.
             </p>
             <div class="gallery" data-pg-masonry>
-                <a class="tile" data-pg-masonry-span="2" href="media/gallery-1.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="Trees in front of a glass hall" data-pg-fancybox-width="1280" data-pg-fancybox-height="720">
-                    <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><img src="media/gallery-1-small.jpg" width="800" height="450" alt="Trees in front of a glass hall" /></div>
+                <a class="tile" data-pg-masonry-span="2" href="media/gallery-1.jpg" data-pg-fancybox-sources="media/gallery-1.avif" data-pg-fancybox="gallery" data-pg-fancybox-caption="Trees in front of a glass hall" data-pg-fancybox-width="1280" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><picture><source type="image/avif" srcset="media/gallery-1-small-360.avif 360w, media/gallery-1-small-560.avif 560w, media/gallery-1-small.avif 800w, media/gallery-1.avif 1280w" sizes="(min-width: 80rem) 39rem, (min-width: 48rem) 66vw, 100vw" /><img src="media/gallery-1-small.jpg" width="800" height="450" alt="Trees in front of a glass hall" /></picture></div>
                 </a>
-                <a class="tile" href="media/gallery-2.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="Light through a steel net, trees inside" data-pg-fancybox-width="540" data-pg-fancybox-height="720">
-                    <div class="pg-imageGroup" style="aspect-ratio: 3 / 4"><img src="media/gallery-2-small.jpg" width="480" height="640" alt="Light through a steel net, trees inside" /></div>
+                <a class="tile" href="media/gallery-2.jpg" data-pg-fancybox-sources="media/gallery-2.avif" data-pg-fancybox="gallery" data-pg-fancybox-caption="Light through a steel net, trees inside" data-pg-fancybox-width="540" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 3 / 4"><picture><source type="image/avif" srcset="media/gallery-2-small-360.avif 360w, media/gallery-2-small.avif 480w" sizes="(min-width: 80rem) 19rem, (min-width: 48rem) 33vw, 50vw" /><img src="media/gallery-2-small.jpg" width="480" height="640" alt="Light through a steel net, trees inside" /></picture></div>
                 </a>
                 <a class="tile" href="media/kaleonu-3.mp4" data-pg-fancybox="gallery" data-pg-fancybox-caption="A reel, standing — the browser's own player">
-                    <div class="pg-imageGroup" style="aspect-ratio: 9 / 16"><img src="media/kaleonu-3-poster.jpg" width="540" height="960" alt="A reel" /><span class="play" aria-hidden="true"><svg viewBox="0 0 512 512"><path fill-rule="nonzero" d="M255.99 0c70.68 0 134.7 28.66 181.02 74.98C483.33 121.3 512 185.31 512 256c0 70.68-28.67 134.69-74.99 181.01C390.69 483.33 326.67 512 255.99 512S121.3 483.33 74.98 437.01C28.66 390.69 0 326.68 0 256c0-70.67 28.66-134.7 74.98-181.02C121.3 28.66 185.31 0 255.99 0zm77.4 269.81c13.75-8.88 13.7-18.77 0-26.63l-110.27-76.77c-11.19-7.04-22.89-2.9-22.58 11.72l.44 154.47c.96 15.86 10.02 20.21 23.37 12.87l109.04-75.66zm79.35-170.56c-40.1-40.1-95.54-64.92-156.75-64.92-61.21 0-116.63 24.82-156.74 64.92-40.1 40.11-64.92 95.54-64.92 156.75 0 61.22 24.82 116.64 64.92 156.74 40.11 40.11 95.53 64.93 156.74 64.93 61.21 0 116.65-24.82 156.75-64.93 40.11-40.1 64.93-95.52 64.93-156.74 0-61.22-24.82-116.64-64.93-156.75z"/></svg></span></div>
+                    <div class="pg-imageGroup" style="aspect-ratio: 9 / 16"><picture><source type="image/avif" srcset="media/kaleonu-3-poster-360.avif 360w, media/kaleonu-3-poster.avif 540w" sizes="(min-width: 80rem) 19rem, (min-width: 48rem) 33vw, 50vw" /><img src="media/kaleonu-3-poster.jpg" width="540" height="960" alt="A reel" /></picture><span class="play" aria-hidden="true"><svg viewBox="0 0 512 512"><path fill-rule="nonzero" d="M255.99 0c70.68 0 134.7 28.66 181.02 74.98C483.33 121.3 512 185.31 512 256c0 70.68-28.67 134.69-74.99 181.01C390.69 483.33 326.67 512 255.99 512S121.3 483.33 74.98 437.01C28.66 390.69 0 326.68 0 256c0-70.67 28.66-134.7 74.98-181.02C121.3 28.66 185.31 0 255.99 0zm77.4 269.81c13.75-8.88 13.7-18.77 0-26.63l-110.27-76.77c-11.19-7.04-22.89-2.9-22.58 11.72l.44 154.47c.96 15.86 10.02 20.21 23.37 12.87l109.04-75.66zm79.35-170.56c-40.1-40.1-95.54-64.92-156.75-64.92-61.21 0-116.63 24.82-156.74 64.92-40.1 40.11-64.92 95.54-64.92 156.75 0 61.22 24.82 116.64 64.92 156.74 40.11 40.11 95.53 64.93 156.74 64.93 61.21 0 116.65-24.82 156.75-64.93 40.11-40.1 64.93-95.52 64.93-156.74 0-61.22-24.82-116.64-64.93-156.75z"/></svg></span></div>
                 </a>
-                <a class="tile" href="media/gallery-3.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="An atrium: escalators, floor over floor" data-pg-fancybox-width="720" data-pg-fancybox-height="720">
-                    <div class="pg-imageGroup" style="aspect-ratio: 1 / 1"><img src="media/gallery-3-small.jpg" width="480" height="480" alt="An atrium: escalators, floor over floor" /></div>
+                <a class="tile" href="media/gallery-3.jpg" data-pg-fancybox-sources="media/gallery-3.avif" data-pg-fancybox="gallery" data-pg-fancybox-caption="An atrium: escalators, floor over floor" data-pg-fancybox-width="720" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 1 / 1"><picture><source type="image/avif" srcset="media/gallery-3-small-360.avif 360w, media/gallery-3-small.avif 480w" sizes="(min-width: 80rem) 19rem, (min-width: 48rem) 33vw, 50vw" /><img src="media/gallery-3-small.jpg" width="480" height="480" alt="An atrium: escalators, floor over floor" /></picture></div>
                 </a>
                 <a class="tile" href="media/video-1.mp4" data-pg-fancybox="gallery" data-pg-fancybox-caption="A video — the browser's own player">
-                    <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><img src="media/video-1-small.jpg" width="640" height="360" alt="A video" /><span class="play" aria-hidden="true"><svg viewBox="0 0 512 512"><path fill-rule="nonzero" d="M255.99 0c70.68 0 134.7 28.66 181.02 74.98C483.33 121.3 512 185.31 512 256c0 70.68-28.67 134.69-74.99 181.01C390.69 483.33 326.67 512 255.99 512S121.3 483.33 74.98 437.01C28.66 390.69 0 326.68 0 256c0-70.67 28.66-134.7 74.98-181.02C121.3 28.66 185.31 0 255.99 0zm77.4 269.81c13.75-8.88 13.7-18.77 0-26.63l-110.27-76.77c-11.19-7.04-22.89-2.9-22.58 11.72l.44 154.47c.96 15.86 10.02 20.21 23.37 12.87l109.04-75.66zm79.35-170.56c-40.1-40.1-95.54-64.92-156.75-64.92-61.21 0-116.63 24.82-156.74 64.92-40.1 40.11-64.92 95.54-64.92 156.75 0 61.22 24.82 116.64 64.92 156.74 40.11 40.11 95.53 64.93 156.74 64.93 61.21 0 116.65-24.82 156.75-64.93 40.11-40.1 64.93-95.52 64.93-156.74 0-61.22-24.82-116.64-64.93-156.75z"/></svg></span></div>
+                    <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><picture><source type="image/avif" srcset="media/video-1-small-360.avif 360w, media/video-1-small.avif 640w" sizes="(min-width: 80rem) 19rem, (min-width: 48rem) 33vw, 50vw" /><img src="media/video-1-small.jpg" width="640" height="360" alt="A video" /></picture><span class="play" aria-hidden="true"><svg viewBox="0 0 512 512"><path fill-rule="nonzero" d="M255.99 0c70.68 0 134.7 28.66 181.02 74.98C483.33 121.3 512 185.31 512 256c0 70.68-28.67 134.69-74.99 181.01C390.69 483.33 326.67 512 255.99 512S121.3 483.33 74.98 437.01C28.66 390.69 0 326.68 0 256c0-70.67 28.66-134.7 74.98-181.02C121.3 28.66 185.31 0 255.99 0zm77.4 269.81c13.75-8.88 13.7-18.77 0-26.63l-110.27-76.77c-11.19-7.04-22.89-2.9-22.58 11.72l.44 154.47c.96 15.86 10.02 20.21 23.37 12.87l109.04-75.66zm79.35-170.56c-40.1-40.1-95.54-64.92-156.75-64.92-61.21 0-116.63 24.82-156.74 64.92-40.1 40.11-64.92 95.54-64.92 156.75 0 61.22 24.82 116.64 64.92 156.74 40.11 40.11 95.53 64.93 156.74 64.93 61.21 0 116.65-24.82 156.75-64.93 40.11-40.1 64.93-95.52 64.93-156.74 0-61.22-24.82-116.64-64.93-156.75z"/></svg></span></div>
                 </a>
-                <a class="tile" href="media/gallery-4.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="A tower open at its top, the city beyond" data-pg-fancybox-width="960" data-pg-fancybox-height="720">
-                    <div class="pg-imageGroup" style="aspect-ratio: 4 / 3"><img src="media/gallery-4-small.jpg" width="800" height="600" alt="A tower open at its top, the city beyond" /></div>
+                <a class="tile" href="media/gallery-4.jpg" data-pg-fancybox-sources="media/gallery-4.avif" data-pg-fancybox="gallery" data-pg-fancybox-caption="A tower open at its top, the city beyond" data-pg-fancybox-width="960" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 4 / 3"><picture><source type="image/avif" srcset="media/gallery-4-small-360.avif 360w, media/gallery-4-small-560.avif 560w, media/gallery-4-small.avif 800w" sizes="(min-width: 80rem) 19rem, (min-width: 48rem) 33vw, 50vw" /><img src="media/gallery-4-small.jpg" width="800" height="600" alt="A tower open at its top, the city beyond" /></picture></div>
                 </a>
-                <a class="tile" href="media/gallery-5.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="A round reading room under a glass roof" data-pg-fancybox-width="480" data-pg-fancybox-height="720">
-                    <div class="pg-imageGroup" style="aspect-ratio: 2 / 3"><img src="media/gallery-5-small.jpg" width="480" height="720" alt="A round reading room under a glass roof" loading="lazy" /></div>
+                <a class="tile" href="media/gallery-5.jpg" data-pg-fancybox-sources="media/gallery-5.avif" data-pg-fancybox="gallery" data-pg-fancybox-caption="A round reading room under a glass roof" data-pg-fancybox-width="480" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 2 / 3"><picture><source type="image/avif" srcset="media/gallery-5-small-360.avif 360w, media/gallery-5-small.avif 480w" sizes="auto, (min-width: 80rem) 19rem, (min-width: 48rem) 33vw, 50vw" /><img src="media/gallery-5-small.jpg" width="480" height="720" alt="A round reading room under a glass roof" loading="lazy" /></picture></div>
                 </a>
-                <a class="tile" href="media/gallery-6.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="A wooden screen, and a passer-by" data-pg-fancybox-width="1280" data-pg-fancybox-height="720">
-                    <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><img src="media/gallery-6-small.jpg" width="800" height="450" alt="A wooden screen, and a passer-by" loading="lazy" /></div>
+                <a class="tile" href="media/gallery-6.jpg" data-pg-fancybox-sources="media/gallery-6.avif" data-pg-fancybox="gallery" data-pg-fancybox-caption="A wooden screen, and a passer-by" data-pg-fancybox-width="1280" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><picture><source type="image/avif" srcset="media/gallery-6-small-360.avif 360w, media/gallery-6-small-560.avif 560w, media/gallery-6-small.avif 800w" sizes="auto, (min-width: 80rem) 19rem, (min-width: 48rem) 33vw, 50vw" /><img src="media/gallery-6-small.jpg" width="800" height="450" alt="A wooden screen, and a passer-by" loading="lazy" /></picture></div>
                 </a>
                 <a class="tile" href="https://www.youtube.com/watch?v=AC1cREPIw_o" data-pg-fancybox="gallery" data-pg-fancybox-caption="YouTube">
                     <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><img src="https://i.ytimg.com/vi/AC1cREPIw_o/mqdefault.jpg" width="320" height="180" alt="A YouTube video" loading="lazy" /><span class="play" aria-hidden="true"><svg viewBox="0 0 512 512"><path fill-rule="nonzero" d="M255.99 0c70.68 0 134.7 28.66 181.02 74.98C483.33 121.3 512 185.31 512 256c0 70.68-28.67 134.69-74.99 181.01C390.69 483.33 326.67 512 255.99 512S121.3 483.33 74.98 437.01C28.66 390.69 0 326.68 0 256c0-70.67 28.66-134.7 74.98-181.02C121.3 28.66 185.31 0 255.99 0zm77.4 269.81c13.75-8.88 13.7-18.77 0-26.63l-110.27-76.77c-11.19-7.04-22.89-2.9-22.58 11.72l.44 154.47c.96 15.86 10.02 20.21 23.37 12.87l109.04-75.66zm79.35-170.56c-40.1-40.1-95.54-64.92-156.75-64.92-61.21 0-116.63 24.82-156.74 64.92-40.1 40.11-64.92 95.54-64.92 156.75 0 61.22 24.82 116.64 64.92 156.74 40.11 40.11 95.53 64.93 156.74 64.93 61.21 0 116.65-24.82 156.75-64.93 40.11-40.1 64.93-95.52 64.93-156.74 0-61.22-24.82-116.64-64.93-156.75z"/></svg></span></div>
                 </a>
-                <a class="tile" href="media/gallery-7.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="A glass roof, seen from below" data-pg-fancybox-width="540" data-pg-fancybox-height="720">
-                    <div class="pg-imageGroup" style="aspect-ratio: 3 / 4"><img src="media/gallery-7-small.jpg" width="480" height="640" alt="A glass roof, seen from below" loading="lazy" /></div>
+                <a class="tile" href="media/gallery-7.jpg" data-pg-fancybox-sources="media/gallery-7.avif" data-pg-fancybox="gallery" data-pg-fancybox-caption="A glass roof, seen from below" data-pg-fancybox-width="540" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 3 / 4"><picture><source type="image/avif" srcset="media/gallery-7-small-360.avif 360w, media/gallery-7-small.avif 480w" sizes="auto, (min-width: 80rem) 19rem, (min-width: 48rem) 33vw, 50vw" /><img src="media/gallery-7-small.jpg" width="480" height="640" alt="A glass roof, seen from below" loading="lazy" /></picture></div>
                 </a>
-                <a class="tile" href="media/gallery-8.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="A curved hall of glass at dusk" data-pg-fancybox-width="720" data-pg-fancybox-height="720">
-                    <div class="pg-imageGroup" style="aspect-ratio: 1 / 1"><img src="media/gallery-8-small.jpg" width="480" height="480" alt="A curved hall of glass at dusk" loading="lazy" /></div>
+                <a class="tile" href="media/gallery-8.jpg" data-pg-fancybox-sources="media/gallery-8.avif" data-pg-fancybox="gallery" data-pg-fancybox-caption="A curved hall of glass at dusk" data-pg-fancybox-width="720" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 1 / 1"><picture><source type="image/avif" srcset="media/gallery-8-small-360.avif 360w, media/gallery-8-small.avif 480w" sizes="auto, (min-width: 80rem) 19rem, (min-width: 48rem) 33vw, 50vw" /><img src="media/gallery-8-small.jpg" width="480" height="480" alt="A curved hall of glass at dusk" loading="lazy" /></picture></div>
                 </a>
-                <a class="tile" href="media/gallery-9.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="A long low roof over a garden" data-pg-fancybox-width="576" data-pg-fancybox-height="720">
-                    <div class="pg-imageGroup" style="aspect-ratio: 4 / 5"><img src="media/gallery-9-small.jpg" width="480" height="600" alt="A long low roof over a garden" loading="lazy" /></div>
+                <a class="tile" href="media/gallery-9.jpg" data-pg-fancybox-sources="media/gallery-9.avif" data-pg-fancybox="gallery" data-pg-fancybox-caption="A long low roof over a garden" data-pg-fancybox-width="576" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 4 / 5"><picture><source type="image/avif" srcset="media/gallery-9-small-360.avif 360w, media/gallery-9-small.avif 480w" sizes="auto, (min-width: 80rem) 19rem, (min-width: 48rem) 33vw, 50vw" /><img src="media/gallery-9-small.jpg" width="480" height="600" alt="A long low roof over a garden" loading="lazy" /></picture></div>
                 </a>
                 <a class="tile" href="https://vimeo.com/76979871" data-pg-fancybox="gallery" data-pg-fancybox-caption="Vimeo">
                     <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><img src="https://i.vimeocdn.com/video/452001751_640.jpg" width="640" height="360" alt="A Vimeo video" loading="lazy" /><span class="play" aria-hidden="true"><svg viewBox="0 0 512 512"><path fill-rule="nonzero" d="M255.99 0c70.68 0 134.7 28.66 181.02 74.98C483.33 121.3 512 185.31 512 256c0 70.68-28.67 134.69-74.99 181.01C390.69 483.33 326.67 512 255.99 512S121.3 483.33 74.98 437.01C28.66 390.69 0 326.68 0 256c0-70.67 28.66-134.7 74.98-181.02C121.3 28.66 185.31 0 255.99 0zm77.4 269.81c13.75-8.88 13.7-18.77 0-26.63l-110.27-76.77c-11.19-7.04-22.89-2.9-22.58 11.72l.44 154.47c.96 15.86 10.02 20.21 23.37 12.87l109.04-75.66zm79.35-170.56c-40.1-40.1-95.54-64.92-156.75-64.92-61.21 0-116.63 24.82-156.74 64.92-40.1 40.11-64.92 95.54-64.92 156.75 0 61.22 24.82 116.64 64.92 156.74 40.11 40.11 95.53 64.93 156.74 64.93 61.21 0 116.65-24.82 156.75-64.93 40.11-40.1 64.93-95.52 64.93-156.74 0-61.22-24.82-116.64-64.93-156.75z"/></svg></span></div>
                 </a>
-                <a class="tile" href="media/gallery-10.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="Tables between trees, from above" data-pg-fancybox-width="960" data-pg-fancybox-height="720">
-                    <div class="pg-imageGroup" style="aspect-ratio: 4 / 3"><img src="media/gallery-10-small.jpg" width="800" height="600" alt="Tables between trees, from above" loading="lazy" /></div>
+                <a class="tile" href="media/gallery-10.jpg" data-pg-fancybox-sources="media/gallery-10.avif" data-pg-fancybox="gallery" data-pg-fancybox-caption="Tables between trees, from above" data-pg-fancybox-width="960" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 4 / 3"><picture><source type="image/avif" srcset="media/gallery-10-small-360.avif 360w, media/gallery-10-small-560.avif 560w, media/gallery-10-small.avif 800w" sizes="auto, (min-width: 80rem) 19rem, (min-width: 48rem) 33vw, 50vw" /><img src="media/gallery-10-small.jpg" width="800" height="600" alt="Tables between trees, from above" loading="lazy" /></picture></div>
                 </a>
-                <a class="tile" href="media/gallery-11.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="A skylight in a wooden ceiling" data-pg-fancybox-width="480" data-pg-fancybox-height="720">
-                    <div class="pg-imageGroup" style="aspect-ratio: 2 / 3"><img src="media/gallery-11-small.jpg" width="480" height="720" alt="A skylight in a wooden ceiling" loading="lazy" /></div>
+                <a class="tile" href="media/gallery-11.jpg" data-pg-fancybox-sources="media/gallery-11.avif" data-pg-fancybox="gallery" data-pg-fancybox-caption="A skylight in a wooden ceiling" data-pg-fancybox-width="480" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 2 / 3"><picture><source type="image/avif" srcset="media/gallery-11-small-360.avif 360w, media/gallery-11-small.avif 480w" sizes="auto, (min-width: 80rem) 19rem, (min-width: 48rem) 33vw, 50vw" /><img src="media/gallery-11-small.jpg" width="480" height="720" alt="A skylight in a wooden ceiling" loading="lazy" /></picture></div>
                 </a>
-                <a class="tile" href="media/gallery-12.jpg" data-pg-fancybox="gallery" data-pg-fancybox-caption="Domed halls lit by the water at night" data-pg-fancybox-width="1280" data-pg-fancybox-height="720">
-                    <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><img src="media/gallery-12-small.jpg" width="800" height="450" alt="Domed halls lit by the water at night" loading="lazy" /></div>
+                <a class="tile" href="media/gallery-12.jpg" data-pg-fancybox-sources="media/gallery-12.avif" data-pg-fancybox="gallery" data-pg-fancybox-caption="Domed halls lit by the water at night" data-pg-fancybox-width="1280" data-pg-fancybox-height="720">
+                    <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><picture><source type="image/avif" srcset="media/gallery-12-small-360.avif 360w, media/gallery-12-small-560.avif 560w, media/gallery-12-small.avif 800w" sizes="auto, (min-width: 80rem) 19rem, (min-width: 48rem) 33vw, 50vw" /><img src="media/gallery-12-small.jpg" width="800" height="450" alt="Domed halls lit by the water at night" loading="lazy" /></picture></div>
                 </a>
                 <a
                     class="tile"
@@ -420,7 +410,7 @@
                     data-pg-fancybox-type="iframe"
                     data-pg-fancybox-caption="A page in a frame: a map of Istanbul"
                 >
-                    <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><img src="media/map-small.jpg" width="640" height="360" alt="A map of Istanbul" loading="lazy" /></div>
+                    <div class="pg-imageGroup" style="aspect-ratio: 16 / 9"><picture><source type="image/avif" srcset="media/map-small-360.avif 360w, media/map-small.avif 640w" sizes="auto, (min-width: 80rem) 19rem, (min-width: 48rem) 33vw, 50vw" /><img src="media/map-small.jpg" width="640" height="360" alt="A map of Istanbul" loading="lazy" /></picture></div>
                 </a>
             </div>
             <p class="said" data-said></p>
@@ -468,12 +458,9 @@
         <section>
             <h2>4 · Columns from CSS</h2>
             <p>
-                How many columns is a CSS variable, so a screen width, a class or a Tailwind utility sets it. Here one on
-                a phone, two from 40rem, three from 64rem; the defaults are 2, 3 from 48rem and 4 from 80rem.
+                How many columns is a CSS variable, <code>--pg-masonry-columns</code>, so a screen width, a class or a
+                Tailwind utility sets it. Here one on a phone, two from 40rem, three from 64rem; the defaults are 2, 3 from 48rem and 4 from 80rem.
             </p>
-            <pre><code>.sized { --pg-masonry-columns: 1; }
-@media (min-width: 40rem) { .sized { --pg-masonry-columns: 2; } }
-@media (min-width: 64rem) { .sized { --pg-masonry-columns: 3; } }</code></pre>
             <div class="sized" data-pg-masonry>
                 <div class="block" style="height: 9rem">1</div>
                 <div class="block" style="height: 5rem">2</div>
@@ -522,7 +509,7 @@
                 const card = document.createElement("article");
                 card.className = "product";
                 card.innerHTML = `
-                    <div class="pg-imageGroup" style="aspect-ratio: ${w} / ${h}"><img src="${src}" width="${w}" height="${h}" alt="" loading="lazy" /></div>
+                    <div class="pg-imageGroup" style="aspect-ratio: ${w} / ${h}"><picture><source type="image/avif" srcset="${src.replace(".jpg", "-360.avif")} 360w, ${src.replace(".jpg", ".avif")} 480w" sizes="auto, (min-width: 80rem) 19rem, (min-width: 48rem) 33vw, 50vw" /><img src="${src}" width="${w}" height="${h}" alt="" loading="lazy" /></picture></div>
                     <span class="number">${i + 1}</span>
                     <div class="words"><h3>${name}</h3><p class="price">${price}</p>${note ? `<p class="note">${note}</p>` : ""}</div>`;
                 shop.append(card);
